@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { submitContact } from "@/app/orders/actions";
+import { getMailboxPlans, getOffices, getServices } from "@/lib/catalog";
+import { parsePricingInquiry, pricingInquiries } from "@/lib/pricing-inquiry";
 import { getTenant } from "@/lib/tenant";
 
 export const metadata = { title: "Contact" };
@@ -7,16 +9,23 @@ export const metadata = { title: "Contact" };
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sent?: string; error?: string }>;
+  searchParams: Promise<{ sent?: string; error?: string; quote?: string; item?: string }>;
 }) {
-  const { sent, error } = await searchParams;
+  const { sent, error, quote, item } = await searchParams;
+  const inquiry = parsePricingInquiry(quote);
+  const details = inquiry ? pricingInquiries[inquiry] : undefined;
+  const catalog = !inquiry || typeof item !== "string" || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(item)
+    ? []
+    : await (inquiry === "office" ? getOffices() : inquiry === "mailbox" ? getMailboxPlans() : getServices("web_platform"));
+  const product = catalog.find((entry) => entry.id === item)?.name;
+  const subject = details ? (product ? `${details.label} — ${product}` : details.label).slice(0, 160) : undefined;
   const tenant = await getTenant();
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-14">
-      <h1 className="text-3xl font-bold text-white">Get in touch</h1>
+      <h1 className="text-3xl font-bold text-white">{details ? "Request pricing" : "Get in touch"}</h1>
       <p className="mt-3 text-slate-400">
-        Questions about a mailbox, office, or a custom platform? Send us a note and we&apos;ll reply quickly.
+        {details?.prompt ?? "Questions about a mailbox, office, or a custom platform? Send us a note and we’ll follow up."}
       </p>
       {tenant?.mailing_address && (
         <p className="mt-2 text-sm text-slate-400">{tenant.mailing_address}</p>
@@ -60,14 +69,14 @@ export default async function ContactPage({
             </div>
             <div>
               <label className="label" htmlFor="subject">Subject</label>
-              <input id="subject" name="subject" maxLength={160} className="input" />
+              <input id="subject" name="subject" defaultValue={subject} maxLength={160} className="input" />
             </div>
           </div>
           <div>
             <label className="label" htmlFor="message">Message</label>
             <textarea id="message" name="message" rows={5} maxLength={4000} required className="input" />
           </div>
-          <button className="btn-primary">Send message</button>
+          <button className="btn-primary">{details ? "Send pricing request" : "Send message"}</button>
         </form>
       )}
     </div>

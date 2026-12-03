@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getServices } from "@/lib/catalog";
 import { money } from "@/lib/format";
+import { pricingInquiryHref } from "@/lib/pricing-inquiry";
 import { orderService } from "@/app/orders/actions";
 
 export const metadata = {
@@ -41,7 +42,7 @@ export default async function PlatformsPage() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="#options" className="btn-primary px-6 py-3 text-base">See options</Link>
-          <Link href="/contact" className="btn-outline px-6 py-3 text-base">Book a free consultation</Link>
+          <Link href={pricingInquiryHref("website")} className="btn-outline px-6 py-3 text-base">Request project pricing</Link>
         </div>
       </section>
 
@@ -83,6 +84,9 @@ export default async function PlatformsPage() {
                   <li key={f} className="flex gap-2"><span className="text-violet-300">✓</span>{f}</li>
                 ))}
               </ul>
+              <Link href={pricingInquiryHref("website", s.id)} className="btn-outline mt-5 justify-center">
+                Request pricing for {s.name}
+              </Link>
               <form action={orderService} className="mt-6 space-y-3 border-t border-white/10 pt-4">
                 <input type="hidden" name="service_id" value={s.id} />
                 <div>
@@ -93,7 +97,7 @@ export default async function PlatformsPage() {
                   <label className="label" htmlFor={`needs-${s.id}`}>What do you need built?</label>
                   <textarea id={`needs-${s.id}`} name="cfg_requirements" rows={3} className="input" placeholder="Pages, features, integrations…" />
                 </div>
-                <button className="btn-primary w-full">Request a quote</button>
+                <button className="btn-primary w-full">Submit through your account</button>
               </form>
             </div>
           ))}
@@ -119,7 +123,7 @@ export default async function PlatformsPage() {
         <div className="card flex flex-col items-center gap-4 border-violet-400/20 p-10 text-center">
           <h2 className="text-2xl font-bold text-white">Have a project in mind?</h2>
           <p className="max-w-xl text-slate-300">Tell us what you&apos;re building and we&apos;ll send a tailored quote — or book a free consultation to talk it through.</p>
-          <Link href="/contact" className="btn-primary px-6 py-3 text-base">Book a free consultation</Link>
+          <Link href={pricingInquiryHref("website")} className="btn-primary px-6 py-3 text-base">Request project pricing</Link>
         </div>
       </section>
     </div>
