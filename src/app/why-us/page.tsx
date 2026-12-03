@@ -79,8 +79,7 @@ export default function WhyUsPage() {
       <section className="mt-10" aria-labelledby="local-business-heading">
         <h2 id="local-business-heading" className="text-2xl font-bold text-white">Built for businesses in Galveston</h2>
         <p className="mt-3 max-w-3xl text-slate-300">
-          Our early Portside concept focused on helping local businesses get discovered.
-          Today, Galveston Virtual Offices helps you establish a local presence, manage mail,
+          Galveston Virtual Offices helps you establish a local presence, manage mail,
           find a place to work, and get help running your business.
         </p>
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">

@@ -7,7 +7,7 @@ const navigation = readFileSync(
   "utf8",
 );
 
-test("mobile header uses a compact logo and keeps the business name visible", () => {
-  assert.match(navigation, /h-9 w-9[^\n]*sm:h-11 sm:w-11/);
+test("header enlarges the mark while keeping the mobile business name visible", () => {
+  assert.match(navigation, /h-12 w-12[^\n]*sm:h-16 sm:w-16/);
   assert.match(navigation, /GalvestonVirtual<br className="sm:hidden" \/>Offices\.com/);
 });
