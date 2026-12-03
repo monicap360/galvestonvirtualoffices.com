@@ -76,6 +76,33 @@ export default function WhyUsPage() {
         </p>
       </header>
 
+      <section className="mt-10" aria-labelledby="local-business-heading">
+        <h2 id="local-business-heading" className="text-2xl font-bold text-white">Built for businesses in Galveston</h2>
+        <p className="mt-3 max-w-3xl text-slate-300">
+          Our early Portside concept focused on helping local businesses get discovered.
+          Today, Galveston Virtual Offices helps you establish a local presence, manage mail,
+          find a place to work, and get help running your business.
+        </p>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          <li className="card p-5">
+            <Link href="/mailboxes" className="font-semibold text-violet-200 underline underline-offset-4">Virtual mailbox plans</Link>
+            <p className="mt-2 text-sm text-slate-300">Compare plans and see what you need to set up mail and package handling.</p>
+          </li>
+          <li className="card p-5">
+            <Link href="/offices" className="font-semibold text-violet-200 underline underline-offset-4">Private offices and desks</Link>
+            <p className="mt-2 text-sm text-slate-300">See current spaces, rates, and reservation options.</p>
+          </li>
+          <li className="card p-5">
+            <Link href="/ai-studio" className="font-semibold text-violet-200 underline underline-offset-4">AI business support</Link>
+            <p className="mt-2 text-sm text-slate-300">Explore available assistants and try the demos.</p>
+          </li>
+          <li className="card p-5">
+            <Link href="/services/platforms" className="font-semibold text-violet-200 underline underline-offset-4">Websites and business platforms</Link>
+            <p className="mt-2 text-sm text-slate-300">Explore website and back-office options for your business.</p>
+          </li>
+        </ul>
+      </section>
+
       {/* Comparison table */}
       <div className="mt-12 overflow-x-auto">
         <table className="w-full min-w-[720px] border-separate border-spacing-0 text-sm">
