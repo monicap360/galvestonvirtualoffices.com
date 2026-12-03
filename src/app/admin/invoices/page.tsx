@@ -21,12 +21,12 @@ export default async function AdminInvoicesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-white">Invoices & check payments</h1>
         <form action={generateDueInvoices}>
-          <button className="btn-outline">Generate this month&apos;s invoices</button>
+          <button className="btn-outline">Generate due invoices</button>
         </form>
       </div>
       <p className="mt-1 text-slate-400">
         When a check arrives, mark its invoice paid — that activates the order automatically. Use
-        &ldquo;Generate this month&apos;s invoices&rdquo; to bill every active subscription that&apos;s due.
+        &ldquo;Generate due invoices&rdquo; to bill every active subscription that&apos;s due.
       </p>
 
       <div className="card mt-6 divide-y divide-white/10">

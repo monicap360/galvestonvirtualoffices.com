@@ -33,7 +33,7 @@ export default async function MailboxesPage({ searchParams }: PageProps<"/mailbo
       </section>
 
       <h2 id="mailbox-plans" className="mt-12 scroll-mt-6 text-2xl font-bold text-white">Choose your plan</h2>
-      <p className="mt-2 text-sm text-slate-400">After you submit, we’ll provide a first-month invoice with business-check payment instructions.</p>
+      <p className="mt-2 text-sm text-slate-400">After you submit, we’ll provide an invoice for your first month or year, with business-check payment instructions.</p>
       {typeof error === "string" && <p role="alert" className="mt-3 text-sm text-amber-300">{error === "failed" ? "We couldn’t save your subscription. Please try again or contact us." : "That plan couldn’t be selected. Please choose an available plan below."}</p>}
       {plans.length === 0 ? (
         <p className="mt-6 rounded-lg bg-amber-400/10 text-amber-300 border border-amber-400/20 px-4 py-3">

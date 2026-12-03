@@ -13,9 +13,13 @@ In the [Supabase dashboard](https://supabase.com/dashboard) → your project →
    managed-VA tables: roster, applications, client requests + VA pricing plans).
 3. Open `supabase/seed.sql`, paste it, and **Run** (creates the first tenant, sample catalog,
    and the private `mail` storage bucket). Run this one **once**.
+4. Run `supabase/migrations/0010_restore_virtual_office_rates.sql` after seeding to
+   apply the current Galveston mailbox and virtual-office prices and annual invoice cadence.
+   For an existing production database, apply this migration with the updated app release.
 
 > Prefer the CLI? `npx supabase db push` then `npx supabase db execute -f supabase/seed.sql`
-> (requires `npx supabase login` + `npx supabase link`).
+> (requires `npx supabase login` + `npx supabase link`). Apply migration 0010 again
+> after seeding a fresh Galveston catalog.
 
 ## 2. Fill in your keys
 
