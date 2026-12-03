@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/session";
 import { makeReference } from "@/lib/format";
+import { processContact } from "@/lib/contact-intake";
+import { sendTransactionalEmail } from "@/lib/email";
 import { sendReservationNotification } from "@/lib/reservation-mail";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
@@ -174,15 +176,24 @@ export async function submitContact(formData: FormData) {
   const supabase = await createClient();
   const { getTenant } = await import("@/lib/tenant");
   const tenant = await getTenant();
-  if (!tenant) redirect("/contact?error=1");
+  if (!tenant) redirect("/contact?error=save");
 
-  await supabase.from("contact_messages").insert({
-    tenant_id: tenant.id,
-    name: String(formData.get("name") || ""),
-    email: String(formData.get("email") || ""),
-    phone: String(formData.get("phone") || "") || null,
-    subject: String(formData.get("subject") || "") || null,
-    message: String(formData.get("message") || ""),
-  });
-  redirect("/contact?sent=1");
+  const result = await processContact(
+    formData,
+    tenant.support_email,
+    ({ phone, subject, ...contact }) => supabase.from("contact_messages").insert({
+      ...contact,
+      tenant_id: tenant.id,
+      phone: phone || null,
+      subject: subject || null,
+    }),
+    sendTransactionalEmail,
+  );
+
+  if (result === "invalid") redirect("/contact?error=invalid");
+  if (result === "save-failed") {
+    console.error("[contact] message save failed");
+    redirect("/contact?error=save");
+  }
+  redirect(result === "receipt-accepted" ? "/contact?sent=email" : "/contact?sent=1");
 }

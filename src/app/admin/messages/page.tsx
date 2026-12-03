@@ -8,7 +8,7 @@ export const metadata = { title: "Messages" };
 export default async function AdminMessagesPage() {
   await requireStaff();
   const supabase = await createClient();
-  const { data: messages } = await supabase
+  const { data: messages, error } = await supabase
     .from("contact_messages")
     .select("id, name, email, phone, subject, message, handled, created_at")
     .order("created_at", { ascending: false });
@@ -16,8 +16,9 @@ export default async function AdminMessagesPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-white">Contact messages</h1>
+      {error && <p role="alert" className="mt-6 text-red-300">Messages are temporarily unavailable. Refresh to try again.</p>}
       <div className="mt-6 space-y-4">
-        {(messages ?? []).length === 0 && <p className="card p-6 text-sm text-slate-400">No messages yet.</p>}
+        {!error && (messages ?? []).length === 0 && <p className="card p-6 text-sm text-slate-400">No messages yet.</p>}
         {(messages ?? []).map((m) => (
           <div key={m.id} className={`card p-5 ${m.handled ? "opacity-60" : ""}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
