@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { getMailboxPlans, getServices } from "@/lib/catalog";
+import { getMailboxPlans, getOffices, getServices } from "@/lib/catalog";
 import { price, money } from "@/lib/format";
 
 export const metadata = { title: "Pricing" };
 
 export default async function PricingPage() {
-  const [plans, services] = await Promise.all([getMailboxPlans(), getServices()]);
+  const [plans, services, offices] = await Promise.all([getMailboxPlans(), getServices(), getOffices()]);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14">
@@ -60,9 +60,25 @@ export default async function PricingPage() {
       <section className="mt-12">
         <h2 className="text-xl font-semibold text-white">Office space</h2>
         <p className="mt-2 text-slate-400">
-          Day offices from <strong>$45/day</strong>, desks from <strong>$25/day</strong>, meeting rooms billed per day.{" "}
-          <Link href="/offices" className="font-semibold text-violet-300 hover:underline">View & book offices →</Link>
+          <Link href="/offices" className="font-semibold text-violet-300 hover:underline">View office details and reserve a space →</Link>
         </p>
+        {offices.length ? (
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {offices.map((office) => (
+              <li key={office.id} className="card p-5">
+                <h3 className="font-semibold text-white">{office.name}</h3>
+                <p className="mt-2 text-sm text-slate-300">
+                  {money(office.price_per_day_cents)} per day
+                  {office.price_per_month_cents ? ` · ${money(office.price_per_month_cents)} per month` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-slate-400">
+            Current office rates are unavailable. <Link href="/contact" className="underline">Ask our team about office space.</Link>
+          </p>
+        )}
       </section>
     </div>
   );
