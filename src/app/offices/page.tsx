@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { getOffices } from "@/lib/catalog";
 import { createBooking } from "@/app/orders/actions";
 import { money } from "@/lib/format";
@@ -21,6 +22,9 @@ export default async function OfficesPage() {
         <p className="mt-2 text-sm text-slate-500">
           (Our virtual mailbox, assistants, AI agents, and marketing services are open to everyone.)
         </p>
+        <Link href="/offices/agreement" className="mt-4 inline-block text-sm font-semibold text-violet-300 underline underline-offset-4">
+          Review the coworking agreement
+        </Link>
       </header>
 
       <section className="mt-10" aria-labelledby="meeting-space-heading">
