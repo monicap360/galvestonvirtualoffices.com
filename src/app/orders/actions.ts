@@ -99,7 +99,7 @@ export async function subscribeMailbox(formData: FormData) {
 
   const { data: plan } = await supabase
     .from("mailbox_plans")
-    .select("id, name, price_cents")
+    .select("id, name, price_cents, interval")
     .eq("id", planId)
     .eq("tenant_id", profile.tenant_id)
     .eq("active", true)
@@ -120,7 +120,8 @@ export async function subscribeMailbox(formData: FormData) {
 
   const invoiceId = await createInvoice(supabase, {
     tenantId: profile.tenant_id, userId: profile.id, amountCents: plan.price_cents,
-    description: `Virtual mailbox — ${plan.name} (first month)`, relatedType: "subscription", relatedId: sub.id,
+    description: `${plan.name} (first ${plan.interval === "year" ? "year" : "month"})`,
+    relatedType: "subscription", relatedId: sub.id,
   });
   redirect(invoiceId ? `/dashboard/invoices/${invoiceId}` : "/dashboard/mailbox");
 }
