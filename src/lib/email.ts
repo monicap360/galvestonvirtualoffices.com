@@ -5,10 +5,27 @@ const SITE_URL = "https://galvestonvirtualoffices.com";
 const MAILING = "Galveston Virtual Offices, 3501 Winnie St, Galveston, TX 77550";
 const FORM_1583_URL = "https://about.usps.com/forms/ps1583.pdf";
 
-export async function sendWelcomeEmail(to: string, name: string): Promise<void> {
+export async function sendTransactionalEmail(
+  message: { to: string; subject: string } & ({ text: string } | { html: string }),
+): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return; // not configured yet — skip silently
+  if (!key) return false;
   const from = process.env.EMAIL_FROM || "Galveston Virtual Offices <hello@galvestonvirtualoffices.com>";
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, ...message }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function sendWelcomeEmail(to: string, name: string): Promise<void> {
   const first = (name || "there").split(" ")[0];
 
   const html = `
@@ -40,13 +57,5 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<void> 
     </td></tr>
   </table>`;
 
-  try {
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to, subject: "Welcome to Galveston Virtual Offices 🎉", html }),
-    });
-  } catch {
-    // don't block signup on email failure
-  }
+  await sendTransactionalEmail({ to, subject: "Welcome to Galveston Virtual Offices 🎉", html });
 }

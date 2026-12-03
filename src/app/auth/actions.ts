@@ -42,7 +42,7 @@ export async function signUpAction(_prev: AuthState, formData: FormData): Promis
   // Fire the branded welcome/onboarding email (no-op if RESEND_API_KEY isn't set yet).
   await sendWelcomeEmail(email, fullName);
 
-  if (!data.session) return { message: "Almost there — check your email to confirm your account, then look for your welcome email." };
+  if (!data.session) return { message: "Check the email address you entered for your account confirmation link. Once confirmed, you can sign in." };
 
   redirect(next);
 }
