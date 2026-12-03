@@ -18,10 +18,11 @@ export default async function SiteNav() {
           <Image
             src="/gvo-logo-mark.png"
             alt="GalvestonVirtualOffices.com desk and chair logo"
-            width={44}
-            height={44}
+            width={64}
+            height={64}
             priority
-            className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-inset ring-white/20 shadow-[0_0_22px_-4px_rgba(16,185,129,0.6)] transition-transform group-hover:scale-105 sm:h-11 sm:w-11 sm:rounded-xl"
+            sizes="(min-width: 640px) 64px, 48px"
+            className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-inset ring-white/20 shadow-[0_0_22px_-4px_rgba(16,185,129,0.6)] transition-transform group-hover:scale-105 sm:h-16 sm:w-16 sm:rounded-xl"
           />
           <span className="min-w-0 leading-[1.05] sm:leading-tight">
             <span className="block text-[12px] font-bold tracking-tight sm:text-[15px]">GalvestonVirtual<br className="sm:hidden" />Offices.com</span>
