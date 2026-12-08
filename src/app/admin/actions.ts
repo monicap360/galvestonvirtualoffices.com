@@ -110,16 +110,25 @@ export async function setBookingStatus(formData: FormData) {
 }
 
 export async function updateServiceOrder(formData: FormData) {
-  await requireStaff();
+  const staff = await requireStaff();
   const supabase = await createClient();
   const id = String(formData.get("id") || "");
   const status = String(formData.get("status") || "");
   const quoteRaw = String(formData.get("quoted_price") || "").trim();
   if (!id) return;
+
+  // An order status or payment is not proof of a working AI installation.
+  // Agent activation must come from a verified workspace, not this staff form.
+  if (status === "active") {
+    const { data: order, error } = await supabase.from("service_orders")
+      .select("id, services(category)").eq("id", id).eq("tenant_id", staff.tenant_id).maybeSingle();
+    const service = order?.services as unknown as { category?: string } | null;
+    if (error || !service?.category || service.category === "ai_product") return;
+  }
   const patch: Record<string, unknown> = {};
   if (status) patch.status = status;
   if (quoteRaw) patch.quoted_price_cents = Math.round(parseFloat(quoteRaw) * 100);
-  if (Object.keys(patch).length) await supabase.from("service_orders").update(patch).eq("id", id);
+  if (Object.keys(patch).length) await supabase.from("service_orders").update(patch).eq("id", id).eq("tenant_id", staff.tenant_id);
   revalidatePath("/admin/orders");
 }
 
