@@ -101,15 +101,15 @@ export default async function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden">
+      <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/galveston-hero.jpg"
             alt="Galveston Pleasure Pier at sunset over the Gulf of Mexico"
-            className="h-full w-full object-cover object-center opacity-45"
+            className="h-full w-full object-cover object-center opacity-85"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/85 to-slate-950" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/45 via-slate-950/65 to-slate-950" />
         </div>
         <div className="mx-auto max-w-6xl px-4 py-28 text-center">
           <span className="badge border border-violet-400/30 bg-violet-400/10 text-violet-200">
