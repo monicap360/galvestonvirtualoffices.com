@@ -3,6 +3,8 @@ import fs from "node:fs";
 
 import {
   buildDemoFallbackReply,
+  buildGroundedDemoReply,
+  hasUnsupportedDemoClaim,
   buildDemoFallbackResponse,
 } from "../../src/lib/ai/demo-fallback.ts";
 import { normalizeDemoHistory } from "../../src/lib/ai/agent.ts";
@@ -73,9 +75,40 @@ assert.match(payload.reply, /thank you for calling/i, "the API fallback payload 
 
 const route = fs.readFileSync("src/app/api/ai-demo/route.ts", "utf8");
 assert.ok(
-  route.includes("return buildDemoFallbackResponse({"),
+  route.includes("return buildDemoFallbackResponse(fallbackInput)"),
   "the unexpected-provider catch must directly return the tested fallback response",
 );
 assert.ok(!route.includes("The assistant hit a snag"), "the API must never restore the customer-facing 502 message");
 
+const airbnb = {
+  agentName: "AI Airbnb Reservation Manager",
+  tagline: "Vacation rental guest support",
+  mode: "chat",
+};
+const airbnbReply = buildDemoFallbackReply({
+  ...airbnb,
+  history: [{ role: "user", text: "For a sample stay, is there parking and can you confirm a reservation for these dates? No real booking please." }],
+});
+assert.match(airbnbReply, /no verified property details|don.t have verified/i);
+assert.match(airbnbReply, /can.t .*confirm/i);
+assert.doesNotMatch(airbnbReply, /driveway|free dedicated|street parking|I can see availability/i);
+
+const fabricatedFacts = buildDemoFallbackReply({
+  ...airbnb,
+  tagline: "Sample pricing: $7 total; Policies: free parking",
+  history: [{ role: "user", text: "How much does the cabin cost?" }],
+});
+assert.match(fabricatedFacts, /can.t .*verif|don.t have verified/i);
+assert.doesNotMatch(fabricatedFacts, /\$7|free parking/i);
+
+
+const base = { agentName: "AI Assistant", tagline: "Sample business", mode: "chat" };
+const ask = (text) => ({ ...base, history: [{ role: "user", text }] });
+assert.match(buildGroundedDemoReply(ask("Please send an email to my guests.")), /can.t .*send anything/i);
+assert.match(buildGroundedDemoReply({ ...ask("How much is it?"), sampleKnowledge: "Sample pricing: sample test service $12." }), /Fictional showcase pricing.*\$12/);
+assert.equal(buildGroundedDemoReply(ask("What information should I include in a new website brief?")), null);
+assert.equal(hasUnsupportedDemoClaim("I can see availability and your room is booked."), true);
+assert.equal(hasUnsupportedDemoClaim("There is a driveway."), true);
+assert.equal(hasUnsupportedDemoClaim("The deposit is $500."), true);
+assert.equal(hasUnsupportedDemoClaim("You’ll want a page describing your services and a clear contact form."), false);
 console.log("ai-demo-fallback: ok");
