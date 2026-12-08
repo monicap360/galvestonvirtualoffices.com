@@ -36,41 +36,64 @@ export default async function OfficesPage() {
         </Link>
       </header>
 
-      <section className="mt-10" aria-labelledby="meeting-space-heading">
+      <section id="private-team-workspace" className="mt-10 scroll-mt-6" aria-labelledby="meeting-space-heading">
         <div className="max-w-2xl">
-          <span className="badge border border-violet-400/30 bg-violet-400/10 text-violet-200">Real Galveston workspace</span>
+          <span className="badge border border-emerald-400/30 bg-emerald-400/10 text-emerald-200">3501 Winnie St · Galveston</span>
           <h2 id="meeting-space-heading" className="mt-3 text-2xl font-semibold text-white">
-            Meeting &amp; Collaboration Space
+            Private Team Workspace on Winnie Street
           </h2>
-          <p className="mt-2 text-sm text-slate-400">
-            A look inside our actual Galveston workspace for meetings, planning sessions, and collaborative work.
+          <p className="mt-2 text-slate-300">
+            Bring your team together for a workday, a client meeting, or a staff training session.
+            See the open layout below, then tell us your team size and preferred dates.
+            Ask about one-time, recurring, or monthly arrangements.
           </p>
+          <Link href={pricingInquiryHref("office")} className="btn-primary mt-5 inline-flex">
+            Request a tour &amp; quote
+          </Link>
         </div>
 
         <div className="mt-5 grid gap-4 md:grid-cols-2">
           <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
             <Image
               src="/images/meeting-space/IMG_3201.jpeg"
-              alt="Galveston Virtual Offices meeting and collaboration space"
-              width={800}
-              height={508}
+              alt="Wide view of the Winnie Street workspace, showing the desk and open areas on either side"
+              width={1320}
+              height={839}
               sizes="(min-width: 1024px) 552px, (min-width: 768px) 50vw, 100vw"
               className="aspect-[4/3] w-full object-cover"
               priority
             />
-            <figcaption className="px-4 py-3 text-sm text-slate-300">Meeting and collaboration area at our Galveston workspace.</figcaption>
+            <figcaption className="px-4 py-3 text-sm text-slate-300">Wide view of the Winnie Street workspace.</figcaption>
           </figure>
           <figure className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
             <Image
               src="/images/meeting-space/IMG_3202.jpeg"
-              alt="Galveston Virtual Offices workspace seating and meeting area"
-              width={800}
-              height={588}
+              alt="Second angle of the Winnie Street workspace, looking toward its open floor and windows"
+              width={1320}
+              height={970}
               sizes="(min-width: 1024px) 552px, (min-width: 768px) 50vw, 100vw"
               className="aspect-[4/3] w-full object-cover"
             />
-            <figcaption className="px-4 py-3 text-sm text-slate-300">A second view of the workspace and seating.</figcaption>
+            <figcaption className="px-4 py-3 text-sm text-slate-300">A second angle across the open floor.</figcaption>
           </figure>
+        </div>
+
+        <div className="card mt-5 overflow-hidden">
+          <Image
+            src="/images/meeting-space/3501-winnie-street-map.webp"
+            alt="Street map of Galveston with Galveston Virtual Offices pinned at 3501 Winnie Street near 35th Street"
+            width={1200}
+            height={800}
+            sizes="(min-width: 1152px) 1120px, 100vw"
+            className="h-auto w-full"
+          />
+          <p className="px-4 pt-3 text-xs text-slate-400">Map © 2026 Esri and its licensors. Sources: Esri, DeLorme, HERE, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), MapmyIndia, TomTom.</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <p className="text-sm text-slate-300">3501 Winnie St, Galveston, TX 77550</p>
+            <a href="https://www.google.com/maps/dir/?api=1&amp;destination=3501%20Winnie%20St%2C%20Galveston%2C%20TX%2077550" target="_blank" rel="noopener noreferrer" className="btn-outline">
+              Get directions
+            </a>
+          </div>
         </div>
       </section>
 
