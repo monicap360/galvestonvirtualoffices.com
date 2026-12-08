@@ -70,10 +70,16 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
       {/* Recommended agents */}
       <section id="agents" className="mx-auto max-w-6xl px-4 pb-14">
         <h2 className="text-center text-2xl font-bold text-white">Recommended AI agents for {industry.name.toLowerCase()}</h2>
-        {agents.length === 0 ? (
-          <p className="mt-8 rounded-lg bg-amber-400/10 text-amber-300 border border-amber-400/20 px-4 py-3 text-center">
-            Plans appear once the AI Studio products are added in Supabase (run the 0004 migration).
+        {industry.slug === "airbnb-hosts" && agents.length > 0 && (
+          <p className="mx-auto mt-4 max-w-xl text-center text-slate-300">
+            Managed setup is required. Your team controls reservation confirmations and refunds unless you explicitly set up an approved workflow.
           </p>
+        )}
+        {agents.length === 0 ? (
+          <div className="card mt-8 p-6 text-center">
+            <p className="mb-4 text-slate-300">No plans are available to subscribe to here right now. We can help you choose a setup for your business.</p>
+            <Link href="/contact" className="btn-outline inline-flex px-5 py-3">Talk to our team</Link>
+          </div>
         ) : (
           <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {agents.map((s) => (

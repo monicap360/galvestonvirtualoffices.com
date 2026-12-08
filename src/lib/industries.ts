@@ -34,7 +34,7 @@ export const INDUSTRIES: Industry[] = [
       "Fewer no-shows with smart reminders",
       "More 5-star reviews from happy patients",
     ],
-    agentSlugs: ["ai-dental-front-desk", "ai-receptionist", "ai-speed-to-lead", "ai-review-manager"],
+    agentSlugs: ["ai-dental-front-desk"],
     metaDescription:
       "AI front desk for dental practices: 24/7 call answering, appointment booking, insurance verification, recalls, and fewer no-shows.",
   },
@@ -44,7 +44,7 @@ export const INDUSTRIES: Industry[] = [
     eyebrow: "AI for Hair Salons",
     headline: "Keep every chair full — without the front desk chaos",
     subhead:
-      "An AI receptionist for your salon that books appointments 24/7, fills last-minute openings, sends reminders to cut no-shows, and asks happy clients for reviews — so your stylists can focus on clients, not the phone.",
+      "Answer calls while your stylists are with clients. With managed setup, you can capture appointment requests, follow up with past clients about openings, and ask for reviews.",
     pains: [
       "Stylists can't answer the phone mid-cut, so bookings slip away.",
       "Last-minute cancellations leave empty chairs and lost revenue.",
@@ -52,15 +52,14 @@ export const INDUSTRIES: Industry[] = [
       "Rebooking and review requests never happen when it's busy.",
     ],
     outcomes: [
-      "Book appointments 24/7, even after hours",
-      "Fill last-minute openings from your waitlist",
-      "Cut no-shows with automatic reminders",
-      "Automatic rebooking prompts after each visit",
-      "More 5-star reviews on Google & Yelp",
+      "Answer calls after hours",
+      "Capture appointment requests for your team",
+      "Reach out to past clients about open slots",
+      "Send review requests through a configured workflow",
     ],
-    agentSlugs: ["ai-receptionist", "ai-speed-to-lead", "ai-review-manager", "ai-social-manager"],
+    agentSlugs: ["ai-phone-attendant", "ai-schedule-filler", "ai-marketing-manager"],
     metaDescription:
-      "AI receptionist for hair salons: 24/7 booking, fill last-minute openings, reduce no-shows, automatic rebooking and reviews.",
+      "Managed AI phone answering, appointment requests, and client follow-up for hair salons and spas.",
   },
   {
     slug: "home-services",
@@ -68,7 +67,7 @@ export const INDUSTRIES: Industry[] = [
     eyebrow: "AI for Home Services",
     headline: "Win the job by answering first — every time",
     subhead:
-      "For HVAC, plumbing, electrical, and contractors: an AI that answers every call, books the job, and instantly follows up with every online lead — so you stop losing work to the competitor who picked up first.",
+      "For HVAC, plumbing, electrical, and contractors: capture calls and job details while you’re in the field. With managed setup, follow up by email to schedule estimates, while your team handles dispatch and emergencies.",
     pains: [
       "You miss calls on the job site — and 60–80% of missed calls never call back.",
       "Online leads sit for hours; the fastest responder wins the job.",
@@ -76,14 +75,14 @@ export const INDUSTRIES: Industry[] = [
       "No time to chase reviews that win the next customer.",
     ],
     outcomes: [
-      "Answer and book jobs 24/7, even on the job site",
-      "Text every new lead in seconds",
-      "Capture after-hours emergency calls",
-      "More 5-star reviews to win local search",
+      "Answer calls and collect job details after hours",
+      "Follow up with email inquiries to schedule estimates",
+      "Send urgent requests to your team, not an automated dispatch",
+      "Ask for reviews after completed work",
     ],
-    agentSlugs: ["ai-receptionist", "ai-speed-to-lead", "ai-review-manager", "ai-full-employee"],
+    agentSlugs: ["ai-phone-attendant", "ai-appointment-setter-email", "ai-marketing-manager"],
     metaDescription:
-      "AI receptionist & speed-to-lead for home services (HVAC, plumbing, electrical): answer every call, book jobs 24/7, follow up instantly.",
+      "Managed AI phone answering and estimate scheduling for HVAC, plumbing, electrical, and other home-service businesses.",
   },
   {
     slug: "airbnb-hosts",
@@ -104,7 +103,7 @@ export const INDUSTRIES: Industry[] = [
       "Route urgent issues and exceptions to a human",
       "Keep confirmations, refunds, and rule exceptions under host control",
     ],
-    agentSlugs: ["ai-receptionist", "ai-speed-to-lead"],
+    agentSlugs: ["ai-airbnb-reservations"],
     metaDescription:
       "AI guest support for Airbnb hosts and vacation rental managers. Handle common rental questions and hand off guest issues to your team.",
   },
@@ -114,7 +113,7 @@ export const INDUSTRIES: Industry[] = [
     eyebrow: "AI for Law Firms",
     headline: "Turn every call into a booked consultation",
     subhead:
-      "An AI intake assistant for law firms — it answers 24/7, screens and qualifies callers, books consultations, and follows up with every lead so you never lose a case to a missed call.",
+      "Capture new-client intake and consultation requests when your staff is unavailable. With managed setup, route urgent matters and conflict-screening details to your team without giving legal advice.",
     pains: [
       "Potential clients call after hours and reach voicemail.",
       "Intake and screening pull attorneys and staff away from billable work.",
@@ -122,14 +121,14 @@ export const INDUSTRIES: Industry[] = [
       "Missed calls mean cases that walk to another firm.",
     ],
     outcomes: [
-      "Answer and screen callers 24/7",
-      "Book qualified consultations automatically",
-      "Instant follow-up on every web lead",
-      "A private AI trained on your practice areas",
+      "Answer and collect caller details after hours",
+      "Help schedule consultations using your firm’s intake rules",
+      "Route urgent matters and potential conflicts for staff review",
+      "Follow up by email where configured",
     ],
-    agentSlugs: ["ai-receptionist", "ai-speed-to-lead", "ai-knowledge", "ai-review-manager"],
+    agentSlugs: ["ai-legal-intake", "ai-appointment-setter-email"],
     metaDescription:
-      "AI intake assistant for law firms: 24/7 answering, caller screening, consultation booking, and instant lead follow-up.",
+      "Managed AI intake and consultation scheduling for law firms, with staff review for urgent matters and potential conflicts.",
   },
   {
     slug: "med-spas",
@@ -137,7 +136,7 @@ export const INDUSTRIES: Industry[] = [
     eyebrow: "AI for Med Spas",
     headline: "Book more treatments while you focus on clients",
     subhead:
-      "An AI front desk for med spas and aesthetic clinics — books and confirms appointments, follows up with leads instantly, grows your reviews, and keeps your social feed full of on-brand content.",
+      "Capture calls and consultation requests while you focus on clients. With managed setup, follow up by email and support your marketing. Your clinical team still handles treatment, eligibility, and medical questions.",
     pains: [
       "Inquiries come in after hours and on social — and go unanswered.",
       "High-value consults are lost to slow follow-up.",
@@ -145,15 +144,14 @@ export const INDUSTRIES: Industry[] = [
       "Keeping social and reviews active is a constant grind.",
     ],
     outcomes: [
-      "Book and confirm treatments 24/7",
-      "Instant follow-up on every inquiry & DM",
-      "Fewer no-shows with reminders",
-      "On-brand social content, posted for you",
-      "More 5-star reviews",
+      "Answer calls and collect consultation requests",
+      "Follow up by email to schedule consultations",
+      "Route treatment or medical questions to your staff",
+      "Support social content and review requests",
     ],
-    agentSlugs: ["ai-receptionist", "ai-speed-to-lead", "ai-social-manager", "ai-review-manager"],
+    agentSlugs: ["ai-phone-attendant", "ai-appointment-setter-email", "ai-marketing-manager"],
     metaDescription:
-      "AI front desk for med spas: 24/7 booking, instant lead follow-up, social content, and review growth.",
+      "Managed AI phone answering, consultation scheduling, and marketing for med spas and aesthetic clinics.",
   },
 ];
 
