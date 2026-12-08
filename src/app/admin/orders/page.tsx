@@ -35,7 +35,9 @@ export default async function AdminOrdersPage() {
                   <p className="font-medium text-white">{svc?.name ?? "Service"} — {nameById.get(o.user_id) ?? "—"}</p>
                   <p className="text-sm text-slate-400">{dateLabel(o.created_at)}{o.quoted_price_cents != null ? ` · quoted ${money(o.quoted_price_cents)}` : ""}</p>
                 </div>
-                <StatusBadge status={o.status} />
+                {svc?.category === "ai_product" && o.status === "active"
+                  ? <span className="text-sm text-amber-300">Activation not verified</span>
+                  : <StatusBadge status={o.status} />}
               </div>
 
               {Object.keys(config).length > 0 && (
@@ -51,7 +53,11 @@ export default async function AdminOrdersPage() {
                 <div>
                   <label className="label">Status</label>
                   <select name="status" defaultValue={o.status} className="input w-44">
-                    {STATUSES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
+                    {svc?.category === "ai_product" && o.status === "active" && (
+                      <option value="active" disabled>Activation not verified</option>
+                    )}
+                    {STATUSES.filter((s) => s !== "active" || (svc?.category && svc.category !== "ai_product"))
+                      .map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
                   </select>
                 </div>
                 <div>
