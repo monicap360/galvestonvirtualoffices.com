@@ -3,7 +3,8 @@ import { INDUSTRIES } from "@/lib/industries";
 
 export const metadata = {
   title: "AI for Your Industry",
-  description: "Industry-specific AI front desks and agents for dental, hair salons, home services, law firms, and med spas.",
+  alternates: { canonical: "/industries" },
+  description: "Industry-specific AI front desks and agents for dental, hair salons, home services, law firms, med spas, and Airbnb hosts.",
 };
 
 export default function IndustriesIndex() {
