@@ -24,7 +24,7 @@ export async function runWebsiteAssistant(
     const supabase = await createClient();
     const { data, error } = await supabase.rpc("gvo_website_assistant", {
       p_order_id: orderId, p_action: action, p_prompt: question ?? null,
-      p_answer: answer ?? null, p_request_key: key ?? null, p_email: email ?? null,
+      p_answer: answer || null, p_request_key: key || null, p_email: email || null,
       p_allow_callback: consent === true,
     });
     if (error || !data || typeof data.status !== "string" ||
