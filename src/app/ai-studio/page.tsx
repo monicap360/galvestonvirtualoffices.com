@@ -6,6 +6,19 @@ import AgentTry from "./agent-try";
 
 export const metadata = { title: "AI Studio" };
 
+const CONNECTION_REQUIRED_EXAMPLES: Record<string, string[]> = {
+  "ai-airbnb-reservations": [
+    "Draft guest replies from your approved property guide",
+    "Route date, price, and reservation questions to your host team",
+    "Availability, messaging, and confirmations require an approved property connection",
+  ],
+  "ai-restaurant-host": [
+    "Answer sample menu, hours, and location questions using approved information",
+    "Capture a draft order or reservation request for staff review",
+    "Sending orders to Toast or another system requires its own verified connection",
+  ],
+};
+
 export default async function AiStudioPage() {
   const products = await getServices("ai_product");
 
@@ -46,7 +59,7 @@ export default async function AiStudioPage() {
               <p className="mt-1 text-sm text-slate-400">{s.tagline}</p>
               <div className="mt-4 text-2xl font-bold text-white">{price(s.base_price_cents, s.interval)}</div>
               <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-300">
-                {s.features.map((f) => (
+                {(CONNECTION_REQUIRED_EXAMPLES[s.slug] ?? s.features).map((f) => (
                   <li key={f} className="flex gap-2"><span className="text-violet-300">✓</span>{f}</li>
                 ))}
               </ul>
