@@ -10,6 +10,7 @@ $$;
 grant usage on schema auth, public to authenticated, anon;
 \ir ../../supabase/migrations/0001_init.sql
 grant select, insert, update, delete on all tables in schema public to authenticated;
+\ir ../../supabase/migrations/0010_restore_virtual_office_rates.sql
 \ir ../../supabase/migrations/0011_website_assistant_pilot.sql
 \ir ../../supabase/migrations/0012_mailbox_subscription_activation_guard.sql
 
