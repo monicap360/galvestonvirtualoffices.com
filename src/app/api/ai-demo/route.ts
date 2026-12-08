@@ -13,8 +13,12 @@ import {
 } from "@/lib/ai/agent";
 import {
   buildDemoFallbackResponse,
+  buildGroundedDemoReply,
+  hasUnsupportedDemoClaim,
   buildKnownContactContext,
 } from "@/lib/ai/demo-fallback";
+
+import { SHOWCASE_PROFILES } from "@/lib/ai/showcase-profiles";
 
 export const runtime = "nodejs";
 
@@ -33,13 +37,6 @@ function bad(message: string, status = 400) {
 }
 
 export async function POST(request: Request) {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return bad(
-      "The AI demo isn't switched on yet. (Add your ANTHROPIC_API_KEY to enable it.)",
-      503
-    );
-  }
-
   let body: Body;
   try {
     body = await request.json();
@@ -47,14 +44,19 @@ export async function POST(request: Request) {
     return bad("Invalid request.");
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) return bad("Invalid request.");
+
   const history = normalizeDemoHistory(Array.isArray(body.history) ? body.history : []);
   const isIntro = body.mode === "intro";
 
   // Two flavors of demo: a specific AI Studio agent (role-play), or the
   // "build your own assistant" flow keyed to the visitor's business.
-  const clip = (v: unknown, n: number) => String(v || "").trim().slice(0, n);
+  const clip = (v: unknown, n: number) => typeof v === "string" ? v.trim().slice(0, n) : "";
   let system: string;
   let introInstruction: string;
+  let sampleKnowledge: string | undefined;
+  const agentName = clip(body.agent?.name || body.company || "AI Assistant", MAX_COMPANY_CHARS);
+  const tagline = clip(body.agent?.tagline || body.whatTheyDo, MAX_AGENT_FIELD_CHARS);
 
   if (body.agent && body.agent.name) {
     const name = clip(body.agent.name, MAX_COMPANY_CHARS);
@@ -62,12 +64,18 @@ export async function POST(request: Request) {
     const description = clip(body.agent.description, MAX_AGENT_FIELD_CHARS);
     system = buildAgentDemoPrompt(name, tagline, description);
     introInstruction =
-      "A prospective customer just opened your live demo. Greet them in character and start doing your job in 2 short sentences, then invite them to try you out.";
+      "A prospective customer just opened your live demo. Greet them in character and briefly introduce a sample workflow in 2 short sentences, then invite them to try it.";
   } else {
     const company = clip(body.company, MAX_COMPANY_CHARS);
     const whatTheyDo = clip(body.whatTheyDo, MAX_WHAT_CHARS);
     if (!company || !whatTheyDo) return bad("Tell us your company name and what you do first.");
-    system = buildSystemPrompt(company, whatTheyDo);
+    // The current showcase UI sends this pair as raw text. Match the complete
+    // shipped pair and consume the canonical server copy, not the POST values.
+    const profile = SHOWCASE_PROFILES.find(
+      (item) => item.company === body.company && item.knowledge === body.whatTheyDo,
+    );
+    sampleKnowledge = profile?.knowledge;
+    system = buildSystemPrompt(company, profile?.label ?? whatTheyDo);
     introInstruction =
       "A visitor just opened the chat on your website. In 2 short sentences, greet them warmly as the assistant, show you understand what the business does, and invite them to ask a question.";
   }
@@ -80,6 +88,8 @@ export async function POST(request: Request) {
   if (!isIntro && customerTurns > TRIAL_MESSAGE_LIMIT) {
     return Response.json({ limitReached: true });
   }
+
+  const fallbackInput = { agentName, tagline, history, mode: isIntro ? "intro" : "chat", sampleKnowledge } as const;
 
   // Build the conversation for Claude, clamping length/size for cost + safety.
   const turns = history
@@ -99,6 +109,10 @@ export async function POST(request: Request) {
   if (messages.length === 0) return bad("Nothing to respond to.");
   if (messages[0].role !== "user") return bad("Conversation must start with a customer message.");
 
+  const grounded = buildGroundedDemoReply(fallbackInput);
+  if (grounded) return Response.json({ reply: grounded });
+  if (!process.env.ANTHROPIC_API_KEY) return buildDemoFallbackResponse(fallbackInput);
+
   const client = new Anthropic();
 
   try {
@@ -117,20 +131,10 @@ export async function POST(request: Request) {
       .join("")
       .trim();
 
-    return Response.json({ reply: reply || "Sorry — could you say that another way?" });
+    if (!reply || hasUnsupportedDemoClaim(reply)) return buildDemoFallbackResponse(fallbackInput);
+    return Response.json({ reply });
   } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) {
-      return bad("We're getting a lot of interest right now — try again in a moment.", 429);
-    }
-    if (err instanceof Anthropic.AuthenticationError) {
-      return bad("The AI demo key looks invalid. Please check your ANTHROPIC_API_KEY.", 503);
-    }
-    console.error("[ai-demo] provider request failed; serving fallback", err);
-    return buildDemoFallbackResponse({
-      agentName: clip(body.agent?.name || body.company || "AI Assistant", MAX_COMPANY_CHARS),
-      tagline: clip(body.agent?.tagline || body.whatTheyDo || "", MAX_AGENT_FIELD_CHARS),
-      history,
-      mode: isIntro ? "intro" : "chat",
-    });
+    console.error("[ai-demo] provider unavailable; serving local fallback", err instanceof Error ? err.name : "UnknownError");
+    return buildDemoFallbackResponse(fallbackInput);
   }
 }
