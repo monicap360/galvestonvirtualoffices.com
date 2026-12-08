@@ -1,10 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getMailboxPlans } from "@/lib/catalog";
 import { subscribeMailbox } from "@/app/orders/actions";
 import { money } from "@/lib/format";
 import { pricingInquiryHref } from "@/lib/pricing-inquiry";
 
-export const metadata = { title: "Virtual Mailboxes" };
+export const metadata: Metadata = {
+  title: "Virtual Mailboxes",
+  description: "Compare virtual mailbox plans with a Galveston street address, package pickup, and options for scanning and forwarding.",
+  alternates: { canonical: "/mailboxes" },
+};
 
 export default async function MailboxesPage({ searchParams }: PageProps<"/mailboxes">) {
   const [plans, { plan, error }] = await Promise.all([getMailboxPlans(), searchParams]);
