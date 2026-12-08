@@ -2,7 +2,11 @@ import Link from "next/link";
 import { getMailboxPlans, getOffices, getServices } from "@/lib/catalog";
 import { price, money } from "@/lib/format";
 
-export const metadata = { title: "Pricing" };
+export const metadata = {
+  title: "Galveston Virtual Mailbox & Office Pricing",
+  description: "Compare Galveston virtual mailbox plans, forwarding options, local office pricing, and optional AI business services.",
+  alternates: { canonical: "/pricing" },
+};
 
 export default async function PricingPage() {
   const [plans, services, offices] = await Promise.all([getMailboxPlans(), getServices(), getOffices()]);

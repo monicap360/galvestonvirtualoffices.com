@@ -4,7 +4,11 @@ import { subscribeMailbox } from "@/app/orders/actions";
 import { money } from "@/lib/format";
 import { pricingInquiryHref } from "@/lib/pricing-inquiry";
 
-export const metadata = { title: "Virtual Mailboxes" };
+export const metadata = {
+  title: "Virtual Mailboxes & Business Addresses in Galveston, TX",
+  description: "Get a Galveston street address for business mail and packages. Compare virtual mailbox plans, local pickup, and available scanning and forwarding.",
+  alternates: { canonical: "/mailboxes" },
+};
 
 export default async function MailboxesPage({ searchParams }: PageProps<"/mailboxes">) {
   const [plans, { plan, error }] = await Promise.all([getMailboxPlans(), searchParams]);

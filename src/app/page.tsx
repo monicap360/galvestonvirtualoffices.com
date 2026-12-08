@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTenant } from "@/lib/tenant";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Minimalist line icons (Heroicons outline) — no clip art.
 const ICONS: Record<string, string> = {
@@ -24,20 +27,6 @@ function Icon({ name }: { name: string }) {
 
 const offerings = [
   {
-    href: "/ai-studio",
-    title: "AI Phone Line & Auto-Attendant",
-    blurb:
-      "Your own 24/7 AI phone line — it answers every call in your business's voice, routes callers, books appointments, takes orders and messages, and texts you summaries. Never miss a call again.",
-    icon: "phone",
-  },
-  {
-    href: "/ai-assistant",
-    title: "AI Assistant",
-    blurb:
-      "A 24/7 AI assistant trained on your business — answers customer questions, captures and qualifies leads, books appointments, and hands off to your team.",
-    icon: "ai",
-  },
-  {
     href: "/mailboxes",
     title: "AI Virtual Mailbox & Packages",
     blurb:
@@ -50,6 +39,20 @@ const offerings = [
     blurb:
       "A private office and coworking desks in Galveston — book by the day or month. Perfect for focused work, client visits, and growing businesses.",
     icon: "office",
+  },
+  {
+    href: "/ai-studio",
+    title: "AI Phone Line & Auto-Attendant",
+    blurb:
+      "Your own 24/7 AI phone line — it answers every call in your business's voice, routes callers, books appointments, takes orders and messages, and texts you summaries. Never miss a call again.",
+    icon: "phone",
+  },
+  {
+    href: "/ai-assistant",
+    title: "AI Assistant",
+    blurb:
+      "A 24/7 AI assistant trained on your business — answers customer questions, captures and qualifies leads, books appointments, and hands off to your team.",
+    icon: "ai",
   },
   {
     href: "/services/marketing",
@@ -116,20 +119,19 @@ export default async function HomePage() {
             ◇ Galveston · Texas Gulf Coast
           </span>
           <p className="mt-5 text-sm font-semibold uppercase tracking-[0.25em] text-violet-300/80">
-            AI-Powered Business Support · Galveston &amp; Houston, TX
+            Business addresses, mailboxes &amp; workspace
           </p>
           <h1 className="mx-auto mt-3 max-w-4xl text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-            Everything to run your business —{" "}
-            <span className="text-gradient">powered by AI</span>
+            Virtual offices and business mailboxes in Galveston
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">
-            {tenant?.name ?? "Galveston Virtual Offices"}{" "}gives Gulf Coast businesses everything to launch, run, and
-            grow — a 24/7 AI phone line &amp; assistants, a real Texas address, AI-powered mailbox &amp; package handling,
-            offices, AI agents, and marketing. Sign up online; pay by business check so every account is verified.
+            Get a Galveston street address for your business, with mail and package handling, local pickup,
+            and forwarding on eligible plans. {tenant?.name ?? "Galveston Virtual Offices"} also offers private workspace
+            and optional AI phone and business support.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link href="/ai-studio" className="btn-primary px-6 py-3 text-base">Explore AI agents</Link>
-            <Link href="/pricing" className="btn-outline px-6 py-3 text-base">See pricing</Link>
+            <Link href="/mailboxes" className="btn-primary px-6 py-3 text-base">Compare mailbox plans</Link>
+            <Link href="/offices" className="btn-outline px-6 py-3 text-base">View office space</Link>
           </div>
           <p className="mt-5 text-sm text-slate-400">No long-term contracts · Cancel anytime · Real local team</p>
         </div>
