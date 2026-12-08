@@ -138,6 +138,8 @@ export async function orderService(formData: FormData) {
     .from("services")
     .select("id, name, category, base_price_cents")
     .eq("id", serviceId)
+    .eq("tenant_id", profile.tenant_id)
+    .eq("active", true)
     .single();
   if (!service) redirect("/services/marketing?error=notfound");
 
@@ -149,12 +151,13 @@ export async function orderService(formData: FormData) {
 
   // Web-platform builds are quoted first; everything else can pay now.
   const quoteOnly = service.category === "web_platform";
+  const needsAgentSetup = service.category === "ai_product" || service.category === "ai_assistant";
 
   const { data: order } = await supabase
     .from("service_orders")
     .insert({
       tenant_id: profile.tenant_id, user_id: profile.id, service_id: serviceId,
-      status: quoteOnly ? "inquiry" : "active", config,
+      status: quoteOnly ? "inquiry" : needsAgentSetup ? "in_progress" : "active", config,
     })
     .select("id")
     .single();
