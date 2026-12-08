@@ -15,12 +15,11 @@ export default async function AiStudioPage() {
       <section className="mx-auto max-w-5xl px-4 py-16 text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.25em] text-violet-300/80">AI Studio</p>
         <h1 className="mx-auto mt-3 max-w-3xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Subscribe to <span className="text-gradient">AI agents</span> that run parts of your business
+          Explore <span className="text-gradient">AI agents</span> for your business
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-300">
-          Pick the AI agents you need — phone answering, client intake, reservations, order-taking, scheduling,
-          and marketing. <span className="font-semibold text-white">Try any one live before you subscribe.</span>{" "}
-          We set them up trained on your business. Add or cancel any time.
+          Try sample conversations for phone answering, client intake, reservations, scheduling, and marketing.
+          The demo does not connect to your phone, inbox, calendar, or booking platform. Request setup so we can check the connections your business needs before activation.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="#agents" className="btn-primary px-6 py-3 text-base">Browse AI agents</Link>
@@ -32,7 +31,7 @@ export default async function AiStudioPage() {
       <section id="agents" className="mx-auto max-w-6xl px-4 pb-16">
         {products.length === 0 && (
           <p className="rounded-lg bg-amber-400/10 text-amber-300 border border-amber-400/20 px-4 py-3">
-            No AI agents listed yet. (Run the 0004 migration in Supabase, then refresh.)
+            Agent plans aren’t available to display right now. Contact us to talk through your setup.
           </p>
         )}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -52,6 +51,7 @@ export default async function AiStudioPage() {
                 ))}
               </ul>
               <div className="mt-6 border-t border-white/10 pt-4">
+                <p className="mb-3 text-xs text-slate-400">Sample demo. Live actions require separate setup and verification.</p>
                 <AgentTry name={s.name} tagline={s.tagline} description={s.description} />
               </div>
               <form action={orderService} className="mt-3 space-y-3">
@@ -60,7 +60,7 @@ export default async function AiStudioPage() {
                   <label className="label" htmlFor={`biz-${s.id}`}>Your business name</label>
                   <input id={`biz-${s.id}`} name="cfg_business_name" required className="input" />
                 </div>
-                <button className="btn-primary w-full">Subscribe</button>
+                <button className="btn-primary w-full">Request setup &amp; invoice</button>
               </form>
             </div>
           ))}
