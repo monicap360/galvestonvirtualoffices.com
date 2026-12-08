@@ -4,6 +4,8 @@ on:
     paths:
       - 'docs/db/customer-activation-permissions.sql'
       - 'tests/db/customer-activation-permissions.test.sql'
+      - 'tests/db/website-assistant-pilot.test.sql'
+      - 'supabase/migrations/0011_website_assistant_pilot.sql'
       - 'supabase/migrations/0001_init.sql'
       - '.github/workflows/ai-studio-permissions.yml'
 permissions:
@@ -12,6 +14,10 @@ jobs:
   permissions:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [customer-activation-permissions, website-assistant-pilot]
     services:
       postgres:
         image: postgres:17
@@ -30,4 +36,4 @@ jobs:
       - name: Check customer and staff permissions in an isolated database
         env:
           PGPASSWORD: gvo-ci-synthetic-db
-        run: psql -X -h 127.0.0.1 -U postgres -d gvo_ci -v ON_ERROR_STOP=1 -f tests/db/customer-activation-permissions.test.sql
+        run: psql -X -h 127.0.0.1 -U postgres -d gvo_ci -v ON_ERROR_STOP=1 -f tests/db/${{ matrix.fixture }}.test.sql

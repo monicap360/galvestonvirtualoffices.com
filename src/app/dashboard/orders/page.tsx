@@ -11,13 +11,14 @@ export default async function OrdersPage({
 }: {
   searchParams: Promise<{ submitted?: string }>;
 }) {
-  await requireProfile();
+  const profile = await requireProfile();
   const { submitted } = await searchParams;
   const supabase = await createClient();
 
   const { data: orders } = await supabase
     .from("service_orders")
-    .select("id, status, quoted_price_cents, created_at, services(name, category)")
+    .select("id, status, quoted_price_cents, created_at, services(name, category, slug)")
+    .eq("user_id", profile.id)
     .order("created_at", { ascending: false });
 
   return (
@@ -38,7 +39,7 @@ export default async function OrdersPage({
       ) : (
         <div className="card mt-6 divide-y divide-white/10">
           {orders.map((o) => {
-            const svc = o.services as unknown as { name: string; category: string } | null;
+            const svc = o.services as unknown as { name: string; category: string; slug: string } | null;
             return (
               <div key={o.id} className="flex items-center justify-between gap-4 p-4">
                 <div>
@@ -50,6 +51,9 @@ export default async function OrdersPage({
                     <p className="font-semibold text-white">{money(o.quoted_price_cents)}</p>
                   )}
                   <StatusBadge status={o.status} />
+                  {svc?.category === "ai_assistant" && ["ai-assistant-starter", "ai-assistant-pro"].includes(svc.slug) && (
+                    <Link href={"/dashboard/agents/" + o.id} className="mt-2 block text-xs font-semibold text-violet-300">Private Website Assistant pilot</Link>
+                  )}
                 </div>
               </div>
             );
