@@ -5,7 +5,11 @@ import { createBooking } from "@/app/orders/actions";
 import { money } from "@/lib/format";
 import { pricingInquiryHref } from "@/lib/pricing-inquiry";
 
-export const metadata = { title: "Office Space & Meeting Rooms" };
+export const metadata = {
+  title: "Private Offices & Coworking in Galveston, TX",
+  description: "Explore private office space and coworking desks for women entrepreneurs and professionals in Galveston. Compare spaces and request availability.",
+  alternates: { canonical: "/offices" },
+};
 
 export default async function OfficesPage() {
   const offices = await getOffices();
