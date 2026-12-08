@@ -16,7 +16,7 @@ assert.ok(
   "second emailed meeting-space photo must be shown",
 );
 assert.ok(
-  page.includes("Meeting &amp; Collaboration Space"),
+  page.includes("Private Team Workspace on Winnie Street"),
   "meeting-space gallery needs a clear heading",
 );
 
@@ -34,5 +34,12 @@ for (const photoPath of photoPaths) {
     `${photoPath} must contain a complete JPEG image`,
   );
 }
+
+assert.ok(page.includes("Request a tour &amp; quote") && page.includes('pricingInquiryHref("office")'), "workspace must offer its quote link");
+assert.ok(page.includes("destination=3501%20Winnie%20St"), "directions must target the Winnie address");
+assert.ok(page.includes("/images/meeting-space/3501-winnie-street-map.webp"), "workspace must show the street map");
+const map = fs.readFileSync("public/images/meeting-space/3501-winnie-street-map.webp");
+assert.equal(map.toString("ascii", 0, 4), "RIFF");
+assert.equal(map.toString("ascii", 8, 12), "WEBP");
 
 console.log("offices-meeting-space-photos: ok");
