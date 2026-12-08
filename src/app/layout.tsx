@@ -12,11 +12,11 @@ const SITE_URL = "https://galvestonvirtualoffices.com";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Galveston Virtual Offices — Virtual Office, Mailbox & AI Business Support | Galveston & Houston, TX",
+    default: "Virtual Offices & Business Mailboxes in Galveston, TX | Galveston Virtual Offices",
     template: "%s · Galveston Virtual Offices",
   },
   description:
-    "The AI-powered business hub for Galveston & Houston, TX: virtual office address, virtual mailbox with package pickup, managed virtual assistants, AI agents, offices, and marketing. Sign up online; pay by business check.",
+    "Get a Galveston business address, virtual mailbox, and local mail and package pickup. Compare forwarding plans and private workspace at Galveston Virtual Offices.",
   keywords: [
     "virtual office Galveston",
     "virtual office Houston",
@@ -30,7 +30,6 @@ export const metadata: Metadata = {
     "women business support Galveston",
     "AI assistant for small business Texas",
   ],
-  alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
