@@ -57,6 +57,8 @@ end $$;
 
 insert into public.mailbox_subscriptions(id,tenant_id,user_id,plan_id,mailbox_number)
  values ('ae000000-0000-0000-0000-000000000001',public.current_tenant_id(),auth.uid(),'ad000000-0000-0000-0000-000000000001','test-pending');
+insert into public.mailbox_subscriptions(id,tenant_id,user_id,plan_id,mailbox_number)
+ values ('ae000000-0000-0000-0000-000000000002',public.current_tenant_id(),auth.uid(),'ad000000-0000-0000-0000-000000000001','test-underpay-pending');
 insert into public.invoices(tenant_id,user_id,reference,amount_cents,related_type,related_id)
  values (public.current_tenant_id(),auth.uid(),'test-correct',4900,'subscription','ae000000-0000-0000-0000-000000000001');
 
@@ -68,7 +70,7 @@ begin
   end if;
   begin
     insert into public.invoices(tenant_id,user_id,reference,amount_cents,related_type,related_id)
-     values (public.current_tenant_id(),auth.uid(),'test-underpay',1,'subscription','ae000000-0000-0000-0000-000000000001');
+     values (public.current_tenant_id(),auth.uid(),'test-underpay',1,'subscription','ae000000-0000-0000-0000-000000000002');
     raise exception 'Customer created underpriced mailbox invoice';
   exception when insufficient_privilege then null; end;
   begin
