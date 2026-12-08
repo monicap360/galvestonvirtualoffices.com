@@ -114,6 +114,16 @@ export default async function SiteNav() {
           </div>
         </details>
       </nav>
+      <div className="border-t border-white/10 px-3 pb-2 pt-2 lg:hidden">
+        <a
+          href="tel:+14094027908"
+          className="mx-auto flex min-h-11 w-full max-w-sm items-center justify-center gap-2 rounded-lg bg-emerald-300 px-3 py-2 text-center text-sm font-bold text-slate-950 hover:bg-emerald-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+        >
+          <span>Call</span>
+          <span>(409) 402-7908</span>
+          <span className="sr-only">, Galveston Virtual Offices</span>
+        </a>
+      </div>
     </header>
   );
 }
