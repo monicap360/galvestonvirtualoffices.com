@@ -86,6 +86,29 @@ export const INDUSTRIES: Industry[] = [
       "AI receptionist & speed-to-lead for home services (HVAC, plumbing, electrical): answer every call, book jobs 24/7, follow up instantly.",
   },
   {
+    slug: "airbnb-hosts",
+    name: "Airbnb Hosts & Vacation Rentals",
+    eyebrow: "AI for Airbnb Hosts",
+    headline: "Answer guest questions faster and keep your team in the loop",
+    subhead:
+      "Give your vacation rental a guest-support assistant that follows your property guide. Handle routine questions about check-in, parking, and house rules, and get the right details to your team when a guest needs a person.",
+    pains: [
+      "Guests ask the same check-in and parking questions while you're busy.",
+      "Each property has different house rules, instructions, and contacts.",
+      "A maintenance request can get lost between the host and the on-call team.",
+      "Refunds, exceptions, and urgent issues need a person to make the call.",
+    ],
+    outcomes: [
+      "Answer routine questions from your approved property guide",
+      "Collect the property, issue, and callback details for your team",
+      "Route urgent issues and exceptions to a human",
+      "Keep confirmations, refunds, and rule exceptions under host control",
+    ],
+    agentSlugs: ["ai-receptionist", "ai-speed-to-lead"],
+    metaDescription:
+      "AI guest support for Airbnb hosts and vacation rental managers. Handle common rental questions and hand off guest issues to your team.",
+  },
+  {
     slug: "law-firms",
     name: "Law Firms",
     eyebrow: "AI for Law Firms",
