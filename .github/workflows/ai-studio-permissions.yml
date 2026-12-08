@@ -1,0 +1,33 @@
+name: AI Studio permission regression
+on:
+  pull_request:
+    paths:
+      - 'docs/db/customer-activation-permissions.sql'
+      - 'tests/db/customer-activation-permissions.test.sql'
+      - 'supabase/migrations/0001_init.sql'
+      - '.github/workflows/ai-studio-permissions.yml'
+permissions:
+  contents: read
+jobs:
+  permissions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: gvo-ci-synthetic-db
+          POSTGRES_DB: gvo_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gvo_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check customer and staff permissions in an isolated database
+        env:
+          PGPASSWORD: gvo-ci-synthetic-db
+        run: psql -X -h 127.0.0.1 -U postgres -d gvo_ci -v ON_ERROR_STOP=1 -f tests/db/customer-activation-permissions.test.sql

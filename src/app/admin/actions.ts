@@ -85,7 +85,17 @@ export async function markInvoicePaid(formData: FormData) {
   } else if (inv?.related_type === "booking" && inv.related_id) {
     await supabase.from("bookings").update({ status: "confirmed" }).eq("id", inv.related_id);
   } else if (inv?.related_type === "service_order" && inv.related_id) {
-    await supabase.from("service_orders").update({ status: "active" }).eq("id", inv.related_id);
+    const { data: order } = await supabase
+      .from("service_orders")
+      .select("id, services(category)")
+      .eq("id", inv.related_id)
+      .maybeSingle();
+    const category = (order?.services as unknown as { category?: string } | null)?.category;
+    // Payment is not proof an AI agent was tested, connected, and made available.
+    // Leave its existing setup status alone, including during renewals.
+    if (category && category !== "ai_product" && category !== "ai_assistant") {
+      await supabase.from("service_orders").update({ status: "active" }).eq("id", inv.related_id);
+    }
   }
   revalidatePath("/admin/invoices");
 }
