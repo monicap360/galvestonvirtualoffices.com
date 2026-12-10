@@ -51,9 +51,12 @@ function recent(query, field) {
   return query.order(field,{ascending:false}).order("id",{ascending:false}).limit(MAX_ROWS);
 }
 
-async function scopedRows(query,tenantId) {
+async function scopedRows(query,tenantId,requireIdentity=false) {
   const rows = await result(query);
   if (!Array.isArray(rows)) throw new Error("Invalid business records");
+  if (requireIdentity && rows.some(row=>!TENANT_ID.test(row?.tenant_id ?? ""))) {
+    throw new Error("Business record scope could not be verified");
+  }
   return rows.filter(row => row?.tenant_id === tenantId).slice(0,MAX_ROWS);
 }
 
@@ -93,15 +96,53 @@ export async function readGvoRows(db,view,tenantId) {
   const scoped = (table,fields) => db.from(table).select(fields).eq("tenant_id",tenantId);
   if (view === "leads") {
     const pending = scoped("mailbox_subscriptions","id,tenant_id,user_id,plan_id,status,created_at").eq("status","pending");
-    const rows = await scopedRows(recent(pending,"created_at"),tenantId);
-    const [names,plans] = await Promise.all([
-      customers(db,tenantId,rows),
-      lookup(db,tenantId,"mailbox_plans","id,tenant_id,name","id",rows.map(row=>row.plan_id)),
+    // The public contact action sets tenant_id after choosing the site's tenant.
+    // Mailbox/office/website pricing forms use the same contact_messages ingress.
+    const contact = scoped("contact_messages","id,tenant_id,name,subject,handled,created_at");
+    // The storefront sets inquiry only for quote-first web platform services.
+    const quoteFirst = scoped("service_orders",
+      "id,tenant_id,user_id,service_id,status,created_at,services!inner(id,tenant_id,name,category)")
+      .eq("status","inquiry").eq("services.tenant_id",tenantId).eq("services.category","web_platform");
+    const [mailboxRows,contactRows,serviceRows] = await Promise.all([
+      scopedRows(recent(pending,"created_at"),tenantId),
+      scopedRows(recent(contact,"created_at"),tenantId,true),
+      scopedRows(recent(quoteFirst,"created_at"),tenantId,true),
     ]);
-    return rows.filter(row=>rowId(row) && row.status === "pending").map(row=>({
+    // Recheck the service relationship after the scoped joins before loading names.
+    const inquiries = serviceRows.filter(row=>rowId(row) && row.status==="inquiry"
+      && row.services?.tenant_id===tenantId && row.services.category==="web_platform"
+      && row.services.id===row.service_id);
+    const [mailboxNames,plans,inquiryNames] = await Promise.all([
+      customers(db,tenantId,mailboxRows),
+      lookup(db,tenantId,"mailbox_plans","id,tenant_id,name","id",mailboxRows.map(row=>row.plan_id)),
+      customers(db,tenantId,inquiries),
+    ]);
+    const mailboxes = mailboxRows.filter(row=>rowId(row) && row.status === "pending").map(row=>({
       id:rowId(row),label:clean(plans.get(row.plan_id)?.name) || "Mailbox request",
-      ...customer(names,row),status:row.status,at:iso(row.created_at),
+      ...customer(mailboxNames,row),status:row.status,at:iso(row.created_at),
     }));
+    const contacts = contactRows.filter(row=>rowId(row)).map(row=>({
+      id:"contact-"+rowId(row),
+      label:["Website message",clean(row.subject,100)].filter(Boolean).join(" · "),
+      ...optional("customer",clean(row.name)),
+      status:row.handled===true ? "handled" : row.handled===false ? "new" : "unknown",
+      at:iso(row.created_at),
+    }));
+    const services = inquiries.map(row=>({
+      id:"service-inquiry-"+rowId(row),
+      label:["Website/platform inquiry",clean(row.services.name)].filter(Boolean).join(" · "),
+      ...customer(inquiryNames,row),status:row.status,at:iso(row.created_at),
+    }));
+    const seen = new Set();
+    return [...mailboxes,...contacts,...services]
+      .sort((a,b)=>(b.at??"").localeCompare(a.at??"")||a.id.localeCompare(b.id))
+      .filter(row=>{
+        // Source prefixes make distinct underlying records distinct. Never merge by name.
+        if (seen.has(row.id)) return false;
+        seen.add(row.id);
+        return true;
+      })
+      .slice(0,MAX_ROWS);
   }
   if (view === "quotes") {
     const priced = scoped("service_orders","id,tenant_id,user_id,service_id,status,quoted_price_cents,created_at")
@@ -134,3 +175,4 @@ export async function readGvoRows(db,view,tenantId) {
     };
   });
 }
+
