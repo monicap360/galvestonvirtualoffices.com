@@ -70,9 +70,11 @@ function memoryDb(overrides={}) {
       maybeSingle:()=>add("maybeSingle"),
       then(resolve){
         calls.push({table,ops});
-        let rows=(overrides[table] ?? tables[table] ?? []).slice();
+        const source=overrides[table] ?? tables[table] ?? [];
+        if (source instanceof Error) return resolve({data:null,error:source});
+        let rows=source.slice();
         for (const [op,key,arg,extra] of ops) {
-          if(op==="eq") rows=rows.filter(r=>r[key]===arg);
+          if(op==="eq") rows=rows.filter(r=>key.split(".").reduce((value,part)=>value?.[part],r)===arg);
           if(op==="in") rows=rows.filter(r=>arg.includes(r[key]));
           if(op==="not" && arg==="is" && extra===null) rows=rows.filter(r=>r[key]!=null);
           if(op==="limit") rows=rows.slice(0,key);
@@ -116,3 +118,56 @@ test("all views are bounded to 25 rows", async () => {
   const rows=await readGvoRows(db,"leads",pin);
   assert.equal(rows.length,25);
 });
+
+
+const born = "2026-12-10T15:10:00.000Z";
+const later = "2026-12-10T16:20:00.000Z";
+const intake = {id:"shared-native-id",tenant_id:pin,name:"Synthetic Visitor",subject:"Mailbox pricing",handled:false,created_at:born,
+ email:"private@example.invalid",phone:"000000000",message:"Never export raw intake"};
+const service = {id:"svc-web",tenant_id:pin,name:"Small website build",category:"web_platform"};
+const inquiry = {id:"shared-native-id",tenant_id:pin,user_id:"user-a",service_id:service.id,status:"inquiry",created_at:later,
+ config:{notes:"Never export quote intake config"},services:service};
+
+test("mobile leads use native contact and quote-first ingress alongside canonical mailbox rows",async()=>{
+ const db=memoryDb({
+  mailbox_subscriptions:[{...lead,id:"shared-native-id"}],
+  contact_messages:[intake,{...intake,id:"reviewed",subject:null,handled:true,created_at:at},{...intake,id:"outside-contact",tenant_id:outside}],
+  service_orders:[inquiry,{...inquiry,id:"outside-order",tenant_id:outside},
+   {...inquiry,id:"outside-service",services:{...service,tenant_id:outside}},
+   {...inquiry,id:"wrong-service",services:{...service,id:"not-the-order-service"}},
+   {...inquiry,id:"not-quote-first",services:{...service,category:"marketing_assistant"}},
+   {...inquiry,id:"already-quoted",status:"quoted"}],
+ });
+ const rows=await readGvoRows(db,"leads",pin);
+ assert.deepEqual(rows,[
+  {id:"service-inquiry-shared-native-id",label:"Website/platform inquiry · Small website build",customer:"Synthetic Customer",status:"inquiry",at:later},
+  {id:"contact-shared-native-id",label:"Website message · Mailbox pricing",customer:"Synthetic Visitor",status:"new",at:born},
+  {id:"contact-reviewed",label:"Website message",customer:"Synthetic Visitor",status:"handled",at},
+  {id:"shared-native-id",label:"Mailbox Pro",customer:"Synthetic Customer",status:"pending",at},
+ ]);
+ assert.ok(db.calls.filter(c=>c.table!=="tenants").every(c=>c.ops.some(o=>o[0]==="eq" && o[1]==="tenant_id" && o[2]===pin)));
+ const contacts=db.calls.find(call=>call.table==="contact_messages").ops.find(op=>op[0]==="select")[1];
+ assert.doesNotMatch(contacts,/\b(email|phone|message)\b/);
+ const orderQuery=db.calls.find(call=>call.table==="service_orders").ops;
+ assert.ok(orderQuery.some(op=>op[0]==="eq"&&op[1]==="services.tenant_id"&&op[2]===pin));
+ assert.ok(orderQuery.some(op=>op[0]==="eq"&&op[1]==="services.category"&&op[2]==="web_platform"));
+});
+
+test("missing contact tenant schema looks unavailable rather than a verified empty list",async()=>{
+ const db=memoryDb({contact_messages:new Error("internal missing tenant key")});
+ const response=await handleLifeBackRead(req(),{secret,tenantId:pin,nowMs,read:(view,id)=>readGvoRows(db,view,id)});
+ assert.equal(response.status,503);
+ assert.equal("rows" in (await response.json()),false);
+});
+
+test("newest merged feed is bounded and duplicate source IDs are emitted once",async()=>{
+ const contacts=Array.from({length:25},(_,i)=>({...intake,id:"contact-fixture-"+i}));
+ const orders=Array.from({length:25},(_,i)=>({...inquiry,id:"quote-fixture-"+i}));
+ const bounded=await readGvoRows(memoryDb({contact_messages:contacts,service_orders:orders}),"leads",pin);
+ assert.equal(bounded.length,25);
+ assert.ok(bounded.every(r=>r.id.startsWith("service-inquiry-")));
+ const duplicates=await readGvoRows(memoryDb({contact_messages:[intake,intake],service_orders:[inquiry,inquiry]}),"leads",pin);
+ assert.equal(duplicates.length,3);
+ assert.equal(new Set(duplicates.map(row=>row.id)).size,3);
+});
+
