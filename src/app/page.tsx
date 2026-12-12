@@ -27,6 +27,12 @@ function Icon({ name }: { name: string }) {
 
 const offerings = [
   {
+    href: "/services/technology",
+    title: "AI & Technology Services",
+    blurb: "Get your Dots, AI agents, computers and digital office set up. Book private training, technology consultations and business setup services in person or remotely.",
+    icon: "platform",
+  },
+  {
     href: "/mailboxes",
     title: "AI Virtual Mailbox & Packages",
     blurb:
@@ -127,11 +133,12 @@ export default async function HomePage() {
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">
             Get a Galveston street address for your business, with mail and package handling, local pickup,
             and forwarding on eligible plans. {tenant?.name ?? "Galveston Virtual Offices"} also offers private workspace
-            and optional AI phone and business support.
+            and optional AI phone and business support, including hands-on AI and technology setup.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link href="/mailboxes" className="btn-primary px-6 py-3 text-base">Compare mailbox plans</Link>
             <Link href="/offices" className="btn-outline px-6 py-3 text-base">View office space</Link>
+            <Link href="/services/technology" className="btn-outline px-6 py-3 text-base">AI &amp; Technology Services</Link>
           </div>
           <p className="mt-5 text-sm text-slate-400">No long-term contracts · Cancel anytime · Real local team</p>
         </div>
@@ -191,7 +198,7 @@ export default async function HomePage() {
 
       {/* How it works */}
       <section className="mx-auto max-w-6xl px-4 py-16">
-        <h2 className="text-center text-3xl font-bold text-white">How it works</h2>
+        <h2 className="text-center text-3xl font-bold text-white">How mailbox &amp; office booking works</h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-3">
           {steps.map((s) => (
             <div key={s.n} className="card p-6 text-center">

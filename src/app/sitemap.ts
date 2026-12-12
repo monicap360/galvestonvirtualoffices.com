@@ -8,7 +8,7 @@ const SITE_URL = "https://galvestonvirtualoffices.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = [
     "", "/ai-assistant", "/ai-studio", "/mailboxes", "/offices",
-    "/services/marketing", "/services/platforms", "/why-us", "/industries", "/pricing", "/faq", "/contact", "/blog",
+    "/services/technology", "/services/marketing", "/services/platforms", "/why-us", "/industries", "/pricing", "/faq", "/contact", "/blog",
   ];
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({

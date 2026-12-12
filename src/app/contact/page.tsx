@@ -2,6 +2,7 @@ import Link from "next/link";
 import { submitContact } from "@/app/orders/actions";
 import { getMailboxPlans, getOffices, getServices } from "@/lib/catalog";
 import { parsePricingInquiry, pricingInquiries } from "@/lib/pricing-inquiry";
+import { findTechnologyOffer } from "@/lib/technology-catalog";
 import { getTenant } from "@/lib/tenant";
 
 export const metadata = { title: "Contact" };
@@ -9,23 +10,24 @@ export const metadata = { title: "Contact" };
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sent?: string; error?: string; quote?: string; item?: string }>;
+  searchParams: Promise<{ sent?: string; error?: string; quote?: string; item?: string; technology?: string }>;
 }) {
-  const { sent, error, quote, item } = await searchParams;
+  const { sent, error, quote, item, technology } = await searchParams;
   const inquiry = parsePricingInquiry(quote);
   const details = inquiry ? pricingInquiries[inquiry] : undefined;
   const catalog = !inquiry || typeof item !== "string" || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(item)
     ? []
     : await (inquiry === "office" ? getOffices() : inquiry === "mailbox" ? getMailboxPlans() : getServices("web_platform"));
   const product = catalog.find((entry) => entry.id === item)?.name;
-  const subject = details ? (product ? `${details.label} — ${product}` : details.label).slice(0, 160) : undefined;
+  const selectedTech = typeof technology === "string" ? findTechnologyOffer(technology) : undefined;
+  const subject = selectedTech ? ("Technology service — " + selectedTech.title).slice(0, 160) : details ? (product ? `${details.label} — ${product}` : details.label).slice(0, 160) : undefined;
   const tenant = await getTenant();
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-14">
-      <h1 className="text-3xl font-bold text-white">{details ? "Request pricing" : "Get in touch"}</h1>
+      <h1 className="text-3xl font-bold text-white">{selectedTech ? "Request technology service" : details ? "Request pricing" : "Get in touch"}</h1>
       <p className="mt-3 text-slate-400">
-        {details?.prompt ?? "Questions about a mailbox, office, or a custom platform? Send us a note and we’ll follow up."}
+        {selectedTech ? `Tell us about your needs for ${selectedTech.title}. We will confirm availability and scope before any payment.` : details?.prompt ?? "Questions about a mailbox, office, or a custom platform? Send us a note and we’ll follow up."}
       </p>
       {tenant?.mailing_address && (
         <p className="mt-2 text-sm text-slate-400">{tenant.mailing_address}</p>
@@ -74,9 +76,9 @@ export default async function ContactPage({
           </div>
           <div>
             <label className="label" htmlFor="message">Message</label>
-            <textarea id="message" name="message" rows={5} maxLength={4000} required className="input" />
+            <textarea id="message" name="message" defaultValue={selectedTech ? `I would like to arrange ${selectedTech.title}.\nAppointment preference (remote/in person): \nWhat I need help with: ` : undefined} rows={5} maxLength={4000} required className="input" />
           </div>
-          <button className="btn-primary">{details ? "Send pricing request" : "Send message"}</button>
+          <button className="btn-primary">{selectedTech || details ? "Send service request" : "Send message"}</button>
         </form>
       )}
     </div>
