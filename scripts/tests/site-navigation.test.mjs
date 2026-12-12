@@ -32,13 +32,14 @@ assert.deepEqual(
 
 assert.deepEqual(
   publicNavigation.services.map(({ label }) => label),
-  ["AI Assistant", "AI Studio", "Mailboxes", "Offices", "AI Marketing", "Platforms"],
+  ["AI & Technology Services", "AI Assistant", "AI Studio", "Mailboxes", "Offices", "AI Marketing", "Platforms"],
   "service destinations must stay grouped instead of crowding the desktop header",
 );
 
 assert.deepEqual(
   getMobileNavigation().map(({ href }) => href),
   [
+    "/services/technology",
     "/ai-assistant",
     "/ai-studio",
     "/mailboxes",

@@ -27,6 +27,7 @@ export default async function SiteFooter() {
         <div>
           <h4 className="text-sm font-semibold text-white">Services</h4>
           <ul className="mt-3 space-y-2 text-sm text-slate-400">
+            <li><Link href="/services/technology" className="hover:text-emerald-300">AI &amp; Technology Services</Link></li>
             <li><Link href="/ai-assistant" className="hover:text-emerald-300">AI Assistant</Link></li>
             <li><Link href="/ai-studio" className="hover:text-emerald-300">AI Studio</Link></li>
             <li><Link href="/mailboxes" className="hover:text-emerald-300">Virtual Mailboxes</Link></li>

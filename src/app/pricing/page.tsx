@@ -16,10 +16,16 @@ export default async function PricingPage() {
       <header className="text-center">
         <h1 className="text-3xl font-bold text-white">Simple, transparent pricing</h1>
         <p className="mx-auto mt-3 max-w-2xl text-slate-400">
-          Sign up online and pay by business check — it keeps every account verified and legitimate.
+          For mailbox and office plans, sign up online and pay by business check.
           Choose monthly billing or an annual mailbox plan.
         </p>
       </header>
+
+      <section className="card mt-8 p-6">
+        <h2 className="text-xl font-semibold text-white">AI &amp; technology services</h2>
+        <p className="mt-2 text-slate-300">Browse individual setup services, AI agent installation, private training, packages and monthly support. Separate checkout for eligible fixed-scope services.</p>
+        <Link href="/services/technology" className="btn-primary mt-4">View technology services &amp; pricing</Link>
+      </section>
 
       <section className="mt-12">
         <h2 className="text-xl font-semibold text-white">Virtual mailboxes</h2>
