@@ -23,7 +23,7 @@ export default async function PricingPage() {
 
       <section className="card mt-8 p-6">
         <h2 className="text-xl font-semibold text-white">AI &amp; technology services</h2>
-        <p className="mt-2 text-slate-300">Browse individual setup services, AI agent installation, private training, packages and monthly support. Separate checkout for eligible fixed-scope services.</p>
+        <p className="mt-2 text-slate-300">Browse individual setup services, AI agent installation, private training, packages and monthly support. View service details or ask for a quote before making any payment.</p>
         <Link href="/services/technology" className="btn-primary mt-4">View technology services &amp; pricing</Link>
       </section>
 

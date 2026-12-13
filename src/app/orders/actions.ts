@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/session";
 import { makeReference } from "@/lib/format";
 import { processContact } from "@/lib/contact-intake";
+import { findTechnologyOffer } from "@/lib/technology-catalog";
 import { sendTransactionalEmail } from "@/lib/email";
 import { sendReservationNotification } from "@/lib/reservation-mail";
 
@@ -177,10 +178,17 @@ export async function orderService(formData: FormData) {
 
 // ---- Public contact form ----
 export async function submitContact(formData: FormData) {
+  const goToContact = (status: {error: "invalid" | "save"} | {sent: "email" | "1"}) => {
+    const params = new URLSearchParams({ ...status });
+    const technology = formData.get("technology");
+    const offer = typeof technology === "string" ? findTechnologyOffer(technology) : undefined;
+    if (offer) params.set("technology", offer.slug);
+    redirect(`/contact?${params.toString()}`);
+  };
   const supabase = await createClient();
   const { getTenant } = await import("@/lib/tenant");
   const tenant = await getTenant();
-  if (!tenant) redirect("/contact?error=save");
+  if (!tenant) return goToContact({error: "save"});
 
   const result = await processContact(
     formData,
@@ -194,10 +202,10 @@ export async function submitContact(formData: FormData) {
     sendTransactionalEmail,
   );
 
-  if (result === "invalid") redirect("/contact?error=invalid");
+  if (result === "invalid") return goToContact({error: "invalid"});
   if (result === "save-failed") {
     console.error("[contact] message save failed");
-    redirect("/contact?error=save");
+    return goToContact({error: "save"});
   }
-  redirect(result === "receipt-accepted" ? "/contact?sent=email" : "/contact?sent=1");
+  return goToContact({sent: result === "receipt-accepted" ? "email" : "1"});
 }

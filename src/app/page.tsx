@@ -29,7 +29,7 @@ const offerings = [
   {
     href: "/services/technology",
     title: "AI & Technology Services",
-    blurb: "Get your Dots, AI agents, computers and digital office set up. Book private training, technology consultations and business setup services in person or remotely.",
+    blurb: "Get your Dots, AI agents, computers and digital office set up. Request private training, technology consultations and business setup services in person or remotely.",
     icon: "platform",
   },
   {

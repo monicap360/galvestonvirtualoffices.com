@@ -27,7 +27,7 @@ export default async function ContactPage({
     <div className="mx-auto max-w-2xl px-4 py-14">
       <h1 className="text-3xl font-bold text-white">{selectedTech ? "Request technology service" : details ? "Request pricing" : "Get in touch"}</h1>
       <p className="mt-3 text-slate-400">
-        {selectedTech ? `Tell us about your needs for ${selectedTech.title}. We will confirm availability and scope before any payment.` : details?.prompt ?? "Questions about a mailbox, office, or a custom platform? Send us a note and we’ll follow up."}
+        {selectedTech ? `Tell us about your needs for ${selectedTech.title}. We’ll confirm availability and scope before any payment. This form sends a request; it does not book an appointment.` : details?.prompt ?? "Questions about a mailbox, office, or a custom platform? Send us a note and we’ll follow up."}
       </p>
       {tenant?.mailing_address && (
         <p className="mt-2 text-sm text-slate-400">{tenant.mailing_address}</p>
@@ -46,13 +46,24 @@ export default async function ContactPage({
       )}
       {sent === "1" || sent === "email" ? (
         <div role="status" className="card mt-8 p-6">
-          <p className="text-violet-300">Thanks! Your message has been received — we&apos;ll be in touch shortly.</p>
-          <p className="mt-2 text-sm text-slate-400">
-            {sent === "email" ? "A confirmation email was requested for the address you entered." : "Your message was saved. The confirmation email was unavailable."}
-          </p>
+          {selectedTech ? (
+            <>
+              <p className="text-violet-300">Your technology service request was received.</p>
+              <p className="mt-2 text-sm text-slate-400">No appointment was booked or payment collected. We’ll contact you to confirm the next steps.</p>
+              {sent !== "email" && <p className="mt-2 text-sm text-slate-400">Your request was saved. The confirmation email was unavailable.</p>}
+            </>
+          ) : (
+            <>
+              <p className="text-violet-300">Thanks! Your message has been received — we&apos;ll be in touch shortly.</p>
+              <p className="mt-2 text-sm text-slate-400">
+                {sent === "email" ? "A confirmation email was requested for the address you entered." : "Your message was saved. The confirmation email was unavailable."}
+              </p>
+            </>
+          )}
         </div>
       ) : (
         <form action={submitContact} className="card mt-8 space-y-4 p-6">
+          {selectedTech && <input type="hidden" name="technology" value={selectedTech.slug} />}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" hidden />
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
