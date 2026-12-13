@@ -11,6 +11,7 @@ const nav = [
   { href: "/admin/invoices", label: "Invoices / Checks" },
   { href: "/admin/bookings", label: "Bookings" },
   { href: "/admin/orders", label: "Service Orders" },
+  { href: "/admin/technology", label: "Technology Orders" },
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/messages", label: "Messages" },
 ];

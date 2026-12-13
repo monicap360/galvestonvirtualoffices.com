@@ -1,5 +1,6 @@
 export const publicNavigation = {
   services: [
+    { href: "/services/technology", label: "AI & Technology Services" },
     { href: "/ai-assistant", label: "AI Assistant" },
     { href: "/ai-studio", label: "AI Studio" },
     { href: "/mailboxes", label: "Mailboxes" },
