@@ -104,6 +104,9 @@ export function buildGroundedDemoReply(input: DemoFallbackInput): string | null 
   // parking, credentials, live availability, delivery, or actual actions.
   if (LIVE.test(message) || ACTION.test(message) || (isProperty && BOOKABLE.test(message))) {
     if (isProperty) return `${PROPERTY.test(message) ? factsMissing + " " : ""}${noAction} If you're trying the inquiry flow, what dates and guest count would you like to include?`;
+    if (BOOKABLE.test(message)) {
+      return "This demo isn't connected to a live system. I can't check availability or make a booking. What service or appointment would you like to include in a sample request?";
+    }
     return "This demo isn't connected to a live system. I can't check availability, make changes, or send anything, but I can walk you through how a real request would work.";
   }
   if (PRICE.test(message)) {
@@ -113,6 +116,9 @@ export function buildGroundedDemoReply(input: DemoFallbackInput): string | null 
       : "I don't have verified pricing for this demo, so I can't confirm a price. Which service or option would you like a quote for?";
   }
   if (PROPERTY.test(message)) {
+    if (isProperty && /\b(?:accessible|wheelchair)\b/i.test(message)) {
+      return `${factsMissing} What dates and accessibility features would you like the property team to verify?`;
+    }
     return isProperty
       ? `${factsMissing} The host or property team would need to confirm before you rely on it.`
       : "I don't have verified details about that for this demo. The business would need to confirm before you rely on it.";

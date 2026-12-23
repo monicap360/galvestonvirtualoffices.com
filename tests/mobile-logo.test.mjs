@@ -8,6 +8,7 @@ const navigation = readFileSync(
 );
 
 test("header enlarges the mark while keeping the mobile business name visible", () => {
-  assert.match(navigation, /h-12 w-12[^\n]*sm:h-16 sm:w-16/);
+  assert.match(navigation, /h-\[108px\] w-\[108px\][^\n]*sm:h-\[132px\] sm:w-\[132px\]/);
+  assert.match(navigation, /sizes="\(min-width: 640px\) 132px, 108px"/);
   assert.match(navigation, /GalvestonVirtual<br className="sm:hidden" \/>Offices\.com/);
 });
