@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/session";
 import StatusBadge from "@/components/status-badge";
 import { money, dateLabel } from "@/lib/format";
 import { getTenant } from "@/lib/tenant";
 import PrintButton, { AutoPrint } from "./print-button";
+import SandboxInvoiceCheckout from "./sandbox-paypal-checkout";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { paypalCheckoutAvailable } from "@/lib/paypal-checkout";
+import { invoiceEligible } from "@/lib/paypal-server";
 
 export const metadata = { title: "Invoice" };
 
@@ -29,6 +34,20 @@ export default async function InvoiceDetail({
     .maybeSingle();
 
   if (!inv) notFound();
+
+  // Only the invoice owner and an explicit, unexpired staff approval can
+  // expose the test option. The POST repeats eligibility before any checkout.
+  let paypalSandboxEligible = false;
+  if (!print && inv.status === "awaiting_payment" &&
+      tenant?.slug === "galveston" && tenant.id === profile.tenant_id &&
+      process.env.GVO_PAYPAL_SANDBOX_INVOICES_ENABLED === "true" &&
+      paypalCheckoutAvailable((await headers()).get("host"))) {
+    try {
+      paypalSandboxEligible = !!await invoiceEligible(createAdminClient(), inv.id, profile.id, tenant.id);
+    } catch {
+      // Missing sandbox setup never breaks ordinary invoice or check delivery.
+    }
+  }
 
   const payee = tenant?.name ?? "Galveston Virtual Offices";
   const mailingAddress = tenant?.mailing_address ?? "Galveston Virtual Offices, 3501 Winnie St, Galveston, TX 77550";
@@ -57,6 +76,8 @@ export default async function InvoiceDetail({
             <span className="text-3xl font-bold text-white">{money(inv.amount_cents)}</span>
           </div>
         </div>
+
+        {paypalSandboxEligible && <SandboxInvoiceCheckout invoiceId={inv.id} />}
 
         {inv.status === "paid" ? (
           <p className="mt-6 rounded-lg bg-violet-400/10 px-4 py-3 text-violet-300">
