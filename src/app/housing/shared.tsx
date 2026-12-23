@@ -42,7 +42,7 @@ export function InquiryStatus({ sent, error, host }: { sent?: string; error?: st
 
 export function FeaturedHome() {
   return <article className="overflow-hidden rounded-3xl bg-white text-slate-900 shadow-xl">
-    <Image {...houseImages[0]} sizes="(min-width: 768px) 48vw, 100vw" className="h-64 w-full object-cover object-center" />
+    <Image src={houseImages[0].src} alt={houseImages[0].alt} width={houseImages[0].width} height={houseImages[0].height} sizes="(min-width: 768px) 48vw, 100vw" className="h-64 w-full object-cover object-center" />
     <div className="p-6">
       <p className="text-xs font-bold uppercase tracking-widest text-emerald-800">Featured · Upstairs</p>
       <h2 className="mt-2 text-2xl font-extrabold">Cruiser’s Getaway</h2>
