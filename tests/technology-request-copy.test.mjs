@@ -20,7 +20,11 @@ test("checkout-off details and request confirmation distinguish a request from a
   const contact = read("src/app/contact/page.tsx");
   const actions = read("src/app/orders/actions.ts").split("export async function submitContact")[1];
   assert.match(detail, /No payment is collected here and your appointment is not confirmed until we reply/);
-  assert.match(detail, /key \? <div>/);
+  assert.match(detail, /const canSellDirect = tenant\?\.slug === "galveston" && offer\.purchase === "fixed"/);
+  assert.match(detail, /const key = canSellDirect && allowedTechnologyOrigin\(origin\) \? checkoutPublishableKey\(\) : null/);
+  assert.match(detail, /const paypalAvailable = canSellDirect && paypalCheckoutAvailable\(host\)/);
+  assert.match(detail, /\{key \|\| paypalAvailable \? <div>[\s\S]*?<Checkout[\s\S]*?<\/div> : <section/);
+  assert.match(detail, /offer\.purchase === "quote" \? "Request a quote" : "Request an appointment"/);
   assert.match(contact, /name="technology" value=\{selectedTech.slug\}/);
   assert.match(contact, /Your technology service request was received/);
   assert.match(contact, /No appointment was booked or payment collected/);
