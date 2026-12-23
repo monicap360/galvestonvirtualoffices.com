@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requestHousingHost } from "../actions";
+import { housingMarketEnabled } from "@/lib/housing-marketplace";
 import { ContactFields, greenButton, InquiryStatus, lightField, whitePanel } from "../shared";
 import { InquirySubmit } from "../submit-button";
 
@@ -29,6 +30,7 @@ export default async function HousingHostsPage({ searchParams }: {
       <div className="mt-6 flex flex-wrap gap-3">
         <a className="btn-primary" href="#inquiry">Tell us about your property</a>
         <Link className="btn-outline" href="/housing/cruisers-getaway">See a featured property</Link>
+        {housingMarketEnabled("drafts") && <Link className="btn-outline" href="/housing/hosts/dashboard">Manage private drafts</Link>}
       </div>
     </section>
     <div className="mt-7 grid gap-4 md:grid-cols-3">

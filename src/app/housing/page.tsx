@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FeaturedHome, greenButton } from "./shared";
+import { housingMarketEnabled } from "@/lib/housing-marketplace";
 
 export const metadata = {
   title: "Furnished Monthly Housing in Galveston",
@@ -16,6 +17,7 @@ export default function HousingPage() {
       <div className="mt-6 flex flex-wrap gap-3">
         <a href="#residences" className="btn-primary">Explore residences</a>
         <Link href="/housing/hosts" className="btn-outline">For property owners</Link>
+        {housingMarketEnabled("directory") && <Link href="/housing/directory" className="btn-outline">Browse the directory</Link>}
       </div>
     </section>
     <section id="residences" className="mt-10 scroll-mt-5" aria-label="Furnished residences">
