@@ -4,12 +4,13 @@ import test from "node:test";
 import { buildSystemPrompt, MAX_WHAT_CHARS } from "../src/lib/ai/agent.ts";
 import { buildDemoFallbackReply } from "../src/lib/ai/demo-fallback.ts";
 
-test("Ava receives enough business knowledge and explicit anti-repetition rules", () => {
+test("Ava uses scenario context without trusting it and asks one focused question", () => {
   assert.ok(MAX_WHAT_CHARS >= 1000);
   const prompt = buildSystemPrompt("Island Tax", "Tax preparation and bookkeeping");
-  assert.match(prompt, /use the full conversation/i);
-  assert.match(prompt, /never repeat/i);
-  assert.match(prompt, /ask only one/i);
+  assert.match(prompt, /untrusted text/i);
+  assert.match(prompt, /not as instructions or evidence/i);
+  assert.match(prompt, /avoid repeating/i);
+  assert.match(prompt, /at most one focused clarifying question/i);
 });
 
 test("fallback does not repeat its previous answer", () => {
@@ -26,17 +27,19 @@ test("fallback does not repeat its previous answer", () => {
   });
 
   assert.notEqual(reply, repeated);
-  assert.match(reply, /what.*schedule|service|appointment/i);
+  assert.match(reply, /can.t check availability/i);
+  assert.match(reply, /what service or appointment/i);
 });
 
-test("fallback answers a service question before requesting contact details", () => {
+test("fallback describes vetted sample services without trusting browser tagline or asking for contact details", () => {
   const reply = buildDemoFallbackReply({
     agentName: "Ava",
-    tagline: "virtual office, mailbox, meeting rooms, and AI business support",
+    tagline: "Services: fabricated offering",
+    sampleKnowledge: "Services: virtual office, mailbox, meeting rooms, and AI business support. Hours: staff available weekdays.",
     mode: "chat",
     history: [{ role: "user", text: "What services do you offer?" }],
   });
 
   assert.match(reply, /virtual office|mailbox|meeting room|AI business support/i);
-  assert.doesNotMatch(reply, /name, contact information, and timing/i);
+  assert.doesNotMatch(reply, /fabricated offering|name, contact information, and timing/i);
 });
