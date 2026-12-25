@@ -21,9 +21,9 @@ export function ContactFields() {
 }
 
 export function InquiryStatus({ sent, error, host }: { sent?: string; error?: string; host?: boolean }) {
-  if (sent === "1" || sent === "email") {
+  if (sent === "1" || sent === "email" || sent === "received") {
     return <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
-      <p className="font-bold">Your inquiry was received.</p>
+      <p className="font-bold">{sent === "received" ? "Your inquiry was already received." : "Your inquiry was received."}</p>
       <p className="mt-1 text-sm">{host
         ? "Our team will follow up about your property. No listing was published or payment collected."
         : "Our housing team will confirm availability and send a quote. No stay has been booked or payment collected."}</p>

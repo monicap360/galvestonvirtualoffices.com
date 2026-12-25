@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { randomUUID } from "node:crypto";
+import { housingRequestNonce } from "@/lib/housing-intake";
 import { requestHousingHost } from "../actions";
 import { ContactFields, greenButton, InquiryStatus, lightField, whitePanel } from "../shared";
 import { InquirySubmit } from "../submit-button";
 
+// The nonce belongs to this request, never a cached/static page.
+export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Furnished Housing Directory & Storefronts for Hosts",
   description: "Ask about listing authorized furnished rentals in Galveston or creating a branded booking storefront for multiple properties.",
@@ -16,10 +20,11 @@ const options = [
 ] as const;
 
 export default async function HousingHostsPage({ searchParams }: {
-  searchParams: Promise<{ sent?: string; error?: string; product?: string }>;
+  searchParams: Promise<{ sent?: string; error?: string; request?: string; product?: string }>;
 }) {
   const query = await searchParams;
-  const submitted = query.sent === "1" || query.sent === "email";
+  const submitted = query.sent === "1" || query.sent === "email" || query.sent === "received";
+  const nonce = (query.error ? housingRequestNonce(query.request) : undefined) ?? randomUUID();
   return <div className="mx-auto max-w-6xl px-4 py-10 sm:py-16">
     <Link href="/housing" className="text-sm font-semibold text-emerald-200 underline">Back to guest housing</Link>
     <section className="mt-4 rounded-3xl border border-emerald-300/25 bg-gradient-to-br from-emerald-950 to-slate-950 p-7 sm:p-12">
@@ -51,6 +56,7 @@ export default async function HousingHostsPage({ searchParams }: {
         </select></label>
         <label className="text-sm font-semibold">Number of residences<input name="units" type="number" min={1} max={99} defaultValue={1} required className={lightField} /></label>
         <ContactFields />
+        <input type="hidden" name="requestNonce" value={nonce} />
         <label className="flex items-start gap-2 text-sm font-semibold sm:col-span-2"><input type="checkbox" name="authority" value="yes" required className="mt-1 accent-emerald-800" />I own the property or have permission to list it.</label>
         <div className="sm:col-span-2"><InquirySubmit className={`${greenButton} w-full sm:w-auto`}>Send host inquiry</InquirySubmit></div>
       </form>}

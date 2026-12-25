@@ -1,17 +1,21 @@
 import Link from "next/link";
-import { galvestonToday, housingResidence, residences } from "@/lib/housing-intake";
+import { randomUUID } from "node:crypto";
+import { galvestonToday, housingRequestNonce, housingResidence, residences } from "@/lib/housing-intake";
 import { requestHousingStay } from "../actions";
 import { ContactFields, greenButton, InquiryStatus, lightField, whitePanel } from "../shared";
 import { InquirySubmit } from "../submit-button";
 
+// The nonce belongs to this request, never a cached/static page.
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Request a Furnished Housing Quote", robots: { index: false, follow: true } };
 
 export default async function HousingInquiryPage({ searchParams }: {
-  searchParams: Promise<{ sent?: string; error?: string; residence?: string }>;
+  searchParams: Promise<{ sent?: string; error?: string; request?: string; residence?: string }>;
 }) {
   const query = await searchParams;
   const choice = housingResidence(query.residence);
-  const submitted = query.sent === "1" || query.sent === "email";
+  const submitted = query.sent === "1" || query.sent === "email" || query.sent === "received";
+  const nonce = (query.error ? housingRequestNonce(query.request) : undefined) ?? randomUUID();
   return <div className="mx-auto max-w-3xl px-4 py-10">
     <Link href={choice === "cruisers-getaway" ? "/housing/cruisers-getaway" : "/housing"} className="text-sm font-semibold text-emerald-200 underline">Back to furnished residences</Link>
     <section id="inquiry" className={`${whitePanel} mt-4 scroll-mt-5`}>
@@ -30,6 +34,7 @@ export default async function HousingInquiryPage({ searchParams }: {
         <label className="text-sm font-semibold">Guests<input name="guests" type="number" min={1} max={20} defaultValue={1} required className={lightField} /></label>
         <label className="text-sm font-semibold">Pets<select name="pets" className={lightField}><option value="none">No pets</option><option value="approval">Request approval for pets</option></select></label>
         <ContactFields />
+        <input type="hidden" name="requestNonce" value={nonce} />
         <div className="sm:col-span-2"><InquirySubmit className={`${greenButton} w-full sm:w-auto`}>Send housing inquiry</InquirySubmit><p className="mt-2 text-xs text-slate-600">This is a request only. No booking or payment occurs.</p></div>
       </form>}
     </section>

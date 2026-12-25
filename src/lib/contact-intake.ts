@@ -14,9 +14,9 @@ type ContactMail = { to: string; subject: string; text: string };
 export async function processContact(
   form: FormData,
   officeEmail: string | null,
-  save: (contact: Contact) => PromiseLike<{ error: unknown }>,
+  save: (contact: Contact) => PromiseLike<{ error: unknown; alreadySaved?: boolean }>,
   send: (message: ContactMail) => Promise<boolean>,
-): Promise<"invalid" | "save-failed" | "saved" | "receipt-accepted"> {
+): Promise<"invalid" | "save-failed" | "saved" | "receipt-accepted" | "already-saved"> {
   const fields = Object.fromEntries(
     Object.keys(contactSchema.shape).map((key) => [key, form.get(key) ?? ""]),
   );
@@ -24,8 +24,9 @@ export async function processContact(
   if (!parsed.success || form.get("website")) return "invalid";
 
   try {
-    const { error } = await save(parsed.data);
+    const { error, alreadySaved } = await save(parsed.data);
     if (error) return "save-failed";
+    if (alreadySaved) return "already-saved";
   } catch {
     return "save-failed";
   }

@@ -3,8 +3,9 @@
 import { redirect } from "next/navigation";
 import { processContact } from "@/lib/contact-intake";
 import { sendTransactionalEmail } from "@/lib/email";
-import { housingContact, housingResidence, type HousingInquiry } from "@/lib/housing-intake";
+import { housingContact, housingRequestNonce, housingResidence, saveHousingContact, type HousingInquiry } from "@/lib/housing-intake";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getTenant } from "@/lib/tenant";
 
 async function saveHousing(kind: HousingInquiry, form: FormData) {
@@ -12,8 +13,10 @@ async function saveHousing(kind: HousingInquiry, form: FormData) {
   const params = new URLSearchParams();
   const residence = kind === "stay" ? housingResidence(form.get("residence")) : undefined;
   if (residence) params.set("residence", residence);
+  const nonce = housingRequestNonce(form.get("requestNonce"));
   const data = housingContact(kind, form);
-  if (!data) {
+  if (!nonce || !data) {
+    if (nonce) params.set("request", nonce);
     params.set("error", "invalid");
     redirect(`${path}?${params}#inquiry`);
   }
@@ -25,21 +28,27 @@ async function saveHousing(kind: HousingInquiry, form: FormData) {
       result = await processContact(
         data,
         tenant.support_email,
-        ({ phone, subject, ...contact }) => db.from("contact_messages").insert({
-          ...contact,
-          tenant_id: tenant.id,
-          phone: phone || null,
-          subject,
-        }),
+        contact => saveHousingContact(
+          tenant.id, nonce, contact,
+          row => db.from("contact_messages").insert(row),
+          async (id, tenantId) => {
+            if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+            const { data, error } = await createAdminClient().from("contact_messages")
+              .select("id,tenant_id,name,email,phone,subject,message")
+              .eq("id", id).eq("tenant_id", tenantId).maybeSingle();
+            return error ? null : data;
+          },
+        ),
         sendTransactionalEmail,
       );
     }
   } catch {
     // Retain the retry state, without logging form data.
   }
-  if (result === "invalid") params.set("error", "invalid");
-  else if (result === "save-failed") params.set("error", "save");
-  else params.set("sent", result === "receipt-accepted" ? "email" : "1");
+  if (result === "invalid" || result === "save-failed") {
+    params.set("error", result === "invalid" ? "invalid" : "save");
+    params.set("request", nonce);
+  } else params.set("sent", result === "receipt-accepted" ? "email" : result === "already-saved" ? "received" : "1");
   redirect(`${path}?${params}#inquiry`);
 }
 

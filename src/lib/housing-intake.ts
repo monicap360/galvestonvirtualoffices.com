@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 export const residences = {
   "cruisers-getaway": { name: "Cruiser’s Getaway", maxGuests: 4 },
   "three-bedroom-residence": { name: "Three-bedroom downstairs residence", maxGuests: null },
@@ -79,4 +81,55 @@ export function housingContact(kind: HousingInquiry, form: FormData, today = gal
   out.set("subject", subject);
   out.set("message", notes ? message + "\nNotes: " + notes : message);
   return out;
+}
+// Use the existing UUID primary key. A fresh form can intentionally submit
+// the same details again; replaying that form cannot insert a second row.
+export function housingRequestNonce(value: unknown): string | undefined {
+  return typeof value === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+    ? value.toLowerCase() : undefined;
+}
+
+type HousingContactFields = {
+  name: string; email: string; phone: string; subject: string; message: string;
+};
+
+type HousingContactRow = Omit<HousingContactFields, "phone"> & {
+  id: string; tenant_id: string; phone: string | null;
+};
+
+export function housingContactId(tenantId: string, nonce: string, contact: HousingContactFields): string {
+  const bytes = createHash("sha256").update(JSON.stringify([
+    "housing-contact-v1", tenantId, nonce, contact.name, contact.email,
+    contact.phone || null, contact.subject, contact.message,
+  ])).digest().subarray(0, 16);
+  // RFC 9562 UUID v8: application-specific digest, standard variant.
+  bytes[6] = (bytes[6] & 0x0f) | 0x80;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+}
+
+export async function saveHousingContact(
+  tenantId: string, nonce: string, contact: HousingContactFields,
+  insert: (row: HousingContactRow) => PromiseLike<{ error: unknown }>,
+  findExisting: (id: string, tenantId: string) => PromiseLike<HousingContactRow | null>,
+): Promise<{ error: unknown; alreadySaved?: boolean }> {
+  const row: HousingContactRow = {
+    ...contact, phone: contact.phone || null,
+    id: housingContactId(tenantId, nonce, contact), tenant_id: tenantId,
+  };
+  const { error } = await insert(row);
+  if (!error || typeof error !== "object" || !("code" in error) || error.code !== "23505") return { error };
+  // A global primary-key conflict alone does not prove successful receipt.
+  // Read only this exact row in the same tenant; never expose its content.
+  try {
+    const existing = await findExisting(row.id, tenantId);
+    if (existing && (Object.keys(row) as (keyof HousingContactRow)[]).every(key => existing[key] === row[key])) {
+      return { error: null, alreadySaved: true };
+    }
+  } catch {
+    // Preserve uncertainty when the prior write cannot be verified.
+  }
+  return { error };
 }
