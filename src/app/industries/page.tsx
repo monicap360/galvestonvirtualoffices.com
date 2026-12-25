@@ -1,10 +1,10 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { INDUSTRIES } from "@/lib/industries";
 
-export const metadata = {
-  title: "AI for Your Industry",
-  description: "Industry-specific AI front desks and agents for dental, hair salons, home services, law firms, and med spas.",
-};
+export const metadata = publicPageMetadata("/industries", "AI for Your Industry",
+  "Industry-specific AI front desks and agents for dental, hair salons, home services, law firms, and med spas.",
+);
 
 export default function IndustriesIndex() {
   return (

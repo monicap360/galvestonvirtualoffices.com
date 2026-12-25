@@ -1,10 +1,13 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { getServices } from "@/lib/catalog";
 import { orderService } from "@/app/orders/actions";
 import { price } from "@/lib/format";
 import AiDemo from "./ai-demo";
 
-export const metadata = { title: "AI Assistant" };
+export const metadata = publicPageMetadata("/ai-assistant", "AI Assistant",
+  "Explore managed AI assistants for customer questions, lead intake, appointment requests and human handoff. Ask about setup for your business.",
+);
 
 const does = [
   { t: "Answers instantly, 24/7", d: "Trained on your business, it replies to customer questions day or night — no missed leads after hours." },

@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const industry = getIndustry(slug);
   if (!industry) return { title: "Industries" };
-  return { title: industry.eyebrow, description: industry.metaDescription };
+  return publicPageMetadata(`/industries/${industry.slug}`, industry.eyebrow, industry.metaDescription);
 }
 
 export default async function IndustryPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -1,11 +1,10 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { getTenant } from "@/lib/tenant";
 
-export const metadata = {
-  title: "How It Works & FAQ",
-  description:
-    "How Galveston Virtual Offices works — getting started, paying by business check, your real Galveston mailing address, USPS Form 1583, AI agents, offices, and cancellation. Common questions answered.",
-};
+export const metadata = publicPageMetadata("/faq", "How It Works & FAQ",
+  "How Galveston Virtual Offices works — getting started, paying by business check, your real Galveston mailing address, USPS Form 1583, AI agents, offices, and cancellation. Common questions answered.",
+);
 
 const steps = [
   { n: 1, t: "Sign up online", d: "Create your account in a few minutes and pick the plan or service you need — mailbox, AI agent, office, or a bundle." },

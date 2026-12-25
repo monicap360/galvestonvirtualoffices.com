@@ -1,10 +1,13 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { getServices } from "@/lib/catalog";
 import { orderService } from "@/app/orders/actions";
 import { price } from "@/lib/format";
 import AgentTry from "./agent-try";
 
-export const metadata = { title: "AI Studio" };
+export const metadata = publicPageMetadata("/ai-studio", "AI Studio",
+  "Explore AI agents for phone answering, intake, reservations, scheduling and marketing. Ask about setup for your business.",
+);
 
 export default async function AiStudioPage() {
   const products = await getServices("ai_product");

@@ -1,9 +1,12 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { getMailboxPlans } from "@/lib/catalog";
 import { subscribeMailbox } from "@/app/orders/actions";
 import { money } from "@/lib/format";
 
-export const metadata = { title: "Virtual Mailboxes" };
+export const metadata = publicPageMetadata("/mailboxes", "Virtual Mailboxes",
+  "Compare virtual mailbox plans with a Galveston street address, local mail and package pickup, and available scanning or forwarding.",
+);
 
 const compare = [
   { feature: "Real street address", them: "Shared national network", us: "A real Galveston address" },

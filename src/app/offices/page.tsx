@@ -1,9 +1,12 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Image from "next/image";
 import { getOffices } from "@/lib/catalog";
 import { createBooking } from "@/app/orders/actions";
 import { money } from "@/lib/format";
 
-export const metadata = { title: "Office Space & Meeting Rooms" };
+export const metadata = publicPageMetadata("/offices", "Office Space & Meeting Rooms",
+  "Explore private office space and coworking desks in Galveston. Compare spaces and request availability.",
+);
 
 export default async function OfficesPage() {
   const offices = await getOffices();
