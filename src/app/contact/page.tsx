@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { submitContact } from "@/app/orders/actions";
 import { getMailboxPlans, getOffices, getServices } from "@/lib/catalog";
@@ -5,7 +6,9 @@ import { parsePricingInquiry, pricingInquiries } from "@/lib/pricing-inquiry";
 import { findTechnologyOffer } from "@/lib/technology-catalog";
 import { getTenant } from "@/lib/tenant";
 
-export const metadata = { title: "Contact" };
+export const metadata = publicPageMetadata("/contact", "Contact",
+  "Contact Galveston Virtual Offices at 3501 Winnie St for mailbox, business address, private workspace and AI support questions.",
+);
 
 export default async function ContactPage({
   searchParams,

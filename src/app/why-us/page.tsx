@@ -1,10 +1,9 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 
-export const metadata = {
-  title: "Why Us vs. the Alternatives",
-  description:
-    "How Galveston Virtual Offices compares to national mailbox apps (iPostal1, Anytime Mailbox), big-brand virtual offices (Regus), and AI answering services (Ruby, Smith.ai) — a real local team, all-in-one, no contracts, and try-before-you-buy AI.",
-};
+export const metadata = publicPageMetadata("/why-us", "Why Us vs. the Alternatives",
+  "How Galveston Virtual Offices compares to national mailbox apps (iPostal1, Anytime Mailbox), big-brand virtual offices (Regus), and AI answering services (Ruby, Smith.ai) — a real local team, all-in-one, no contracts, and try-before-you-buy AI.",
+);
 
 type Cell = "yes" | "no" | "varies";
 type Row = { feature: string; gvo: Cell; mailbox: Cell; office: Cell; ai: Cell };
