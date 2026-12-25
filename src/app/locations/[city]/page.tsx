@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -11,11 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ city: str
   const { city } = await params;
   const loc = getLocation(city);
   if (!loc) return { title: "Locations" };
-  return {
-    title: loc.headline,
-    description: loc.metaDescription,
-    alternates: { canonical: `/locations/${loc.slug}` },
-  };
+  return publicPageMetadata(`/locations/${loc.slug}`, loc.headline, loc.metaDescription);
 }
 
 const services = [

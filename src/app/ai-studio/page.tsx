@@ -1,10 +1,13 @@
+import { publicPageMetadata } from "@/lib/public-page-metadata";
 import Link from "next/link";
 import { getServices } from "@/lib/catalog";
 import { orderService } from "@/app/orders/actions";
 import { price } from "@/lib/format";
 import AgentTry from "./agent-try";
 
-export const metadata = { title: "AI Studio" };
+export const metadata = publicPageMetadata("/ai-studio", "AI Studio",
+  "Explore sample AI agent conversations for phone answering, intake, reservations, scheduling and marketing. Live connections require verified setup.",
+);
 
 const CONNECTION_REQUIRED_EXAMPLES: Record<string, string[]> = {
   "ai-airbnb-reservations": [
