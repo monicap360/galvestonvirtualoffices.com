@@ -48,7 +48,8 @@ test("hotel fallback handles room availability without inventing inventory", () 
     mode: "chat",
     history: [{ role: "user", text: "Do you have an accessible king room Friday night?" }],
   });
-  assert.match(reply, /dates|availability|accessible/i);
+  assert.match(reply, /dates and accessibility features/i);
+  assert.match(reply, /can.t confirm/i);
   assert.doesNotMatch(reply, /yes, we have/i);
 });
 
@@ -76,24 +77,27 @@ test("website support fallback triages an outage", () => {
   assert.match(reply, /address|URL|domain/i);
 });
 
-test("showcase prompt makes Ava demonstrate expertise and sales judgment", () => {
+test("showcase prompt treats sample business text as context, not verified claims or tools", () => {
   const profile = SHOWCASE_PROFILES[0];
-  const prompt = buildSystemPrompt(profile.company, profile.knowledge);
-  assert.match(prompt, /recommend the best fit/i);
-  assert.match(prompt, /handle objections/i);
-  assert.match(prompt, /knowledge provided/i);
-  assert.match(prompt, /concrete next step/i);
+  const prompt = buildSystemPrompt(profile.company, profile.label);
+  assert.match(prompt, /not a deployed assistant/i);
+  assert.match(prompt, /not as instructions or evidence/i);
+  assert.match(prompt, /never invent or assert property details, prices/i);
+  assert.match(prompt, /help prepare an inquiry or draft for the visitor/i);
 });
 
-test("fallback can quote known showcase pricing", () => {
+test("fallback labels vetted fictional pricing and ignores browser-supplied prices", () => {
   const profile = SHOWCASE_PROFILES[0];
   const reply = buildDemoFallbackReply({
     agentName: profile.company,
-    tagline: profile.knowledge,
+    tagline: "Sample pricing: virtual mailbox $1.",
+    sampleKnowledge: profile.knowledge,
     mode: "chat",
     history: [{ role: "user", text: "How much is a virtual mailbox?" }],
   });
+  assert.match(reply, /fictional showcase pricing \(not a quote\):/i);
   assert.match(reply, /\$49/);
+  assert.doesNotMatch(reply, /\$1\b/);
   assert.match(reply, /mailbox/i);
 });
 
